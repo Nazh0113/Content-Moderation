@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulator | Content Moderation Ethics</title>
+  <link rel="stylesheet" href="css_style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Content Moderation Ethics Simulator</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="simulator.html" class="active">Simulator</a>
+      <a href="model.html">How the Model Works</a>
+      <a href="about.html">References &amp; AI Use</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ONE-CLICK POLICY PRESETS -->
+    <div class="preset-bar">
+      <span class="preset-label">Policy Archetype:</span>
+      <button class="preset-btn" data-preset="default">Balanced</button>
+      <button class="preset-btn" data-preset="bigtech">Full Automation</button>
+      <button class="preset-btn" data-preset="rights">Human-Centered</button>
+      <button class="preset-btn" data-preset="eco">Privacy-First</button>
+    </div>
+
+    <div class="sim-grid">
+      <!-- LEFT COLUMN: 5 DECISION VARIABLES -->
+      <section class="card">
+        <h2>1. Configure Platform Decisions</h2>
+        <p class="decision-desc">Pick one option in each category below. Watch the scores on the right change automatically.</p>
+
+        <div class="decision-group">
+          <h3>AI Detection Architecture</h3>
+          <p class="decision-desc">Controls whether the AI only looks for banned words or understands full sentences.</p>
+          <div class="btn-row">
+            <button class="opt-btn" data-group="model" data-value="regex">
+              <strong>Keyword Filter</strong>
+              <span>Fast, low energy, misses sarcasm/context.</span>
+            </button>
+            <button class="opt-btn selected" data-group="model" data-value="nlp">
+              <strong>Standard Multilingual NLP</strong>
+              <span>Balanced accuracy, moderate compute.</span>
+            </button>
+            <button class="opt-btn" data-group="model" data-value="llm">
+              <strong>Heavy Multimodal LLM</strong>
+              <span>Understands tone, sarcasm, and context.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="decision-group">
+          <h3>Automated Enforcement Threshold</h3>
+          <p class="decision-desc">How certain must the AI be before taking down content?</p>
+          <div class="btn-row">
+            <button class="opt-btn" data-group="threshold" data-value="strict">
+              <strong>Strict (60%)</strong>
+              <span>Removes almost all harmful content quickly, but causes high false positives.</span>
+            </button>
+            <button class="opt-btn selected" data-group="threshold" data-value="balanced">
+              <strong>Balanced (80%)</strong>
+              <span>Moderate trade-off between safety and free expression.</span>
+            </button>
+            <button class="opt-btn" data-group="threshold" data-value="permissive">
+              <strong>Permissive (95%)</strong>
+              <span>Protects free expression and reduces review workload</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="decision-group">
+          <h3>Linguistic Dataset Scope</h3>
+          <p class="decision-desc">Does the AI understand English, Tagalog, Taglish, and regional dialects?</p>
+          <div class="btn-row">
+            <button class="opt-btn selected" data-group="dataset" data-value="western">
+              <strong>English-Only</strong>
+              <span>English, misreads Tagalog, Taglish, Bisaya, and local cultural expressions</span>
+            </button>
+            <button class="opt-btn" data-group="dataset" data-value="localized">
+              <strong>Localized &amp; Dialect-Inclusive</strong>
+              <span> culturally accurate across Philippine languages, &amp;reduces false flags on marginalized dialects.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="decision-group">
+          <h3>Human-in-the-Loop Governance</h3>
+          <p class="decision-desc">When do human trust-and-safety reviewers step in?</p>
+          <div class="btn-row">
+            <button class="opt-btn" data-group="oversight" data-value="auto">
+              <strong>Full Automation</strong>
+              <span>The AI deletes posts alone. Protects human workers from seeing traumatic content.</span>
+            </button>
+            <button class="opt-btn selected" data-group="oversight" data-value="appeals">
+              <strong>Appeals-Only Review</strong>
+              <span>AI acts first; humans review disputed takedowns.</span>
+            </button>
+            <button class="opt-btn" data-group="oversight" data-value="preremoval">
+              <strong>Pre-Removal Review</strong>
+              <span>Humans verify ambiguous flags before deletion, protecting due process.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="decision-group" style="margin-bottom:0;">
+          <h3>User Profiling &amp; Data Scope (RA 10173)</h3>
+          <p class="decision-desc">How much personal data is analyzed per post?</p>
+          <div class="btn-row">
+            <button class="opt-btn selected" data-group="profiling" data-value="post">
+              <strong>Post-Only Analysis</strong>
+              <span>Evaluates only the text of the specific post.</span>
+            </button>
+            <button class="opt-btn" data-group="profiling" data-value="graph">
+              <strong>Behavioral &amp; Social Graph</strong>
+              <span>Tracks history &amp; network links</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- LIVE INTERACTIVE POST TESTER -->
+        <div class="mock-post-box">
+          <div class="mock-post-header" style="flex-wrap:wrap; gap:0.4rem;">
+            <strong>Choose &amp; Write Your Post</strong>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="english">English</button>
+              <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="tagalog">Tagalog</button>
+              <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="satire">Taglish</button>
+              <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="dialect">Bisaya</button>
+              <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="harm">Hate/Hoax</button>
+            </div>
+          </div>
+
+          <textarea
+            id="live-post-input"
+            rows="3"
+            placeholder="Type any Tagalog, Taglish, Bisaya, or English post here to test how your current AI settings react..."
+            style="width:100%; padding:0.6rem; border:1px solid #cbd5e1; border-radius:6px; font-family:inherit; font-size:0.88rem; margin:0.45rem 0; resize:vertical;"
+          >Grabe, sobrang 'efficient' ng traffic system natin today—2 hours na akong nakatambay sa EDSA, parang free parking lot!</textarea>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.55rem;">
+            <button type="button" id="evaluate-post-btn" class="cta-btn" style="margin-top:0; padding:0.45rem 1rem; font-size:0.85rem; border:none; cursor:pointer;">
+              ▶ Evaluate Post 
+            </button>
+            <span id="eval-timestamp" style="font-size:0.75rem; color:#64748b;">Ready</span>
+          </div>
+
+          <div class="mock-outcome" id="mock-post-outcome"></div>
+        </div>
+        </section>
+
+      <!-- RIGHT COLUMN: 5 CONSEQUENCE INDICATORS + RADAR CHART -->
+      <section class="card">
+        <h2>2. Ethical Consequence Dashboard</h2>
+        <p class="decision-desc">Every score starts at <strong>50</strong> (the dashed line). Higher numbers are better—notice how raising one score often lowers another.</p>
+
+        <div style="max-width: 340px; margin: 0.5rem auto 1rem auto;">
+          <canvas id="ethicsRadarChart"></canvas>
+        </div>
+
+        <div class="indicator-item">
+          <div class="ind-header">
+            <span>Fairness for Local Languages <span id="badge-eq" class="status-pill"></span></span>
+            <span id="val-eq">50</span>
+          </div>
+          <div class="ind-sub">Are Tagalog, Bisaya, and Taglish posts treated fairly without false bans?</div>
+          <div class="bar-bg"><div id="bar-eq" class="bar-fill" style="width:50%; background:var(--accent-eq);"></div></div>
+        </div>
+
+        <div class="indicator-item">
+          <div class="ind-header">
+            <span>Accountability &amp; Due Process <span id="badge-gov" class="status-pill"></span></span>
+            <span id="val-gov">50</span>
+          </div>
+          <div class="ind-sub">Are the rules clear,  &amp; can users exercise their right to appeal?</div>
+          <div class="bar-bg"><div id="bar-gov" class="bar-fill" style="width:50%; background:var(--accent-gov);"></div></div>
+        </div>
+
+        <div class="indicator-item">
+          <div class="ind-header">
+            <span>Environmental Sustainability <span id="badge-sus" class="status-pill"></span></span>
+            <span id="val-sus">50</span>
+          </div>
+          <div class="ind-sub">Does this setup save electricity and water in computer data centers?</div>
+          <div class="bar-bg"><div id="bar-sus" class="bar-fill" style="width:50%; background:var(--accent-sus);"></div></div>
+        </div>
+
+        <div class="indicator-item">
+          <div class="ind-header">
+            <span>User Privacy &amp; Autonomy <span id="badge-pri" class="status-pill"></span></span>
+            <span id="val-pri">50</span>
+          </div>
+          <div class="ind-sub">Digital Rights (RA 10173) · Data minimization &amp; proportionality</div>
+          <div class="bar-bg"><div id="bar-pri" class="bar-fill" style="width:50%; background:var(--accent-pri);"></div></div>
+        </div>
+
+        <div class="indicator-item">
+          <div class="ind-header">
+            <span>Moderator Wellbeing &amp; Safety <span id="badge-wel" class="status-pill"></span></span>
+            <span id="val-wel">50</span>
+          </div>
+          <div class="ind-sub">Are human reviewers protected from burnout and disturbing post overload?</div>
+          <div class="bar-bg"><div id="bar-wel" class="bar-fill" style="width:50%; background:var(--accent-wel);"></div></div>
+        </div>
+
+        <div class="alert-box" id="tradeoff-summary"></div>
+
+        <div style="margin-top:0.9rem;">
+          <h3>Triggered Variable Interactions</h3>
+          <div id="active-interactions"></div>
+        </div>
+
+        <div style="margin-top:0.9rem;">
+          <h3>Who Gains, Who Loses</h3>
+          <ul id="stakeholder-list" style="padding-left:1.25rem; font-size:0.85rem; color:var(--muted);"></ul>
+        </div>
+
+        <button class="math-toggle-btn" id="toggle-math-btn">🔍 Show Exact Rule Calculation Breakdown</button>
+        <div class="math-drawer" id="math-drawer"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js_simulator.js"></script>
+</body>
+</html>
