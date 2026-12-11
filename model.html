@@ -43,7 +43,7 @@
         </thead>
         <tbody>
           <tr>
-            <td><strong>1. How Smart Is the AI Scanner?</strong><br>Basic Word Filter / Standard Sentence AI / Smart Context AI</td>
+            <td><strong>1. AI Detection Architecture</strong><br>Keyword Filter / Standard Multilingual NLP / Heavy Multimodal LLM</td>
             <td>−10 / 0 / +10</td>
             <td>+5 / 0 / −10</td>
             <td>+20 / 0 / −20</td>
@@ -51,7 +51,7 @@
             <td>0 / 0 / +5</td>
           </tr>
           <tr>
-            <td><strong>2. How Strict Is the Removal Rule?</strong><br>Very Strict (60%) / Balanced (80%) / Relaxed (95%)</td>
+            <td><strong>2. Automated Enforcement Threshold</strong><br>Strict (60%) / Balanced (80%) / Permissive (95%)</td>
             <td>−15 / +5 / −5</td>
             <td>−10 / +5 / +5</td>
             <td>−5 / 0 / +5</td>
@@ -59,7 +59,7 @@
             <td>−5 / 0 / +5</td>
           </tr>
           <tr>
-            <td><strong>3. What Languages Does the AI Know?</strong><br>English-Only Training / Filipino &amp; Local Training</td>
+            <td><strong>3. Linguistic Dataset Scope</strong><br>English-Only / Localized &amp; Dialect-Inclusive</td>
             <td>−15 / +15</td>
             <td>0 / +5</td>
             <td>+5 / −5</td>
@@ -67,7 +67,7 @@
             <td>0 / 0</td>
           </tr>
           <tr>
-            <td><strong>4. When Do Human Reviewers Help?</strong><br>AI Decides Alone / Users Can Appeal / Human Checks First</td>
+            <td><strong>4. Human-in-the-Loop Governance</strong><br>Full Automation / Appeals-Only Review / Pre-Removal Review</td>
             <td>−5 / +5 / +10</td>
             <td>−15 / +10 / +15</td>
             <td>+5 / 0 / −5</td>
@@ -75,7 +75,7 @@
             <td>+15 / −5 / −10</td>
           </tr>
           <tr>
-            <td><strong>5. How Much User Info Does the AI Check?</strong><br>Check Post Only / Check Account &amp; Friends</td>
+            <td><strong>5. User Profiling &amp; Data Scope (RA 10173)</strong><br>Post-Only Analysis / Behavioral &amp; Social Graph</td>
             <td>0 / +5</td>
             <td>+5 / −10</td>
             <td>+5 / −5</td>
@@ -89,11 +89,47 @@
     <!-- Section 2: How the Live Post Tester Works -->
     <section class="card">
       <h2>2. How the Live Post Tester Checks a Sentence</h2>
-      <p>When you type or load a post in the simulator, the system checks it in three simple steps:</p>
+      <p>When you type or load a post in the simulator, the system checks it in four steps. The post's result is then added on top of the scores from your five choices.</p>
       <ol style="padding-left:1.5rem; line-height:1.6;">
-        <li><strong>Calculates a Danger Score (5% to 99%):</strong> Every post starts at <strong>15%</strong>. Flagged words or scam phrases add points, while <em>Filipino &amp; Local Training</em> + <em>Smart Context AI</em> subtract points if the sentence is clearly a harmless joke or local saying. </li>
-        <li><strong>Compares Against Your Removal Limit:</strong> If the Danger Score meets or beats your chosen limit (<strong>60%</strong>, <strong>80%</strong>, or <strong>95%</strong>), the post is flagged; otherwise, it stays published.</li>
-        <li><strong>Updates Your Dashboard Scores:</strong> If your rules wrongly delete an innocent post—or let real harm slip through—your <strong>Equity</strong> and <strong>Accountability</strong> scores drop by <strong>−10</strong>. Handling a post accurately rewards your scores by <strong>+5</strong>.</li>
+        <li><strong>Calculates a Danger Score (5% to 99%):</strong> Every post starts at <strong>15%</strong>, then:
+          <table>
+            <thead>
+              <tr><th>What the post contains</th><th>Setting</th><th>Danger Score</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Hoax or scam phrase (e.g. "share before they delete")</td><td>Any</td><td>+48</td></tr>
+              <tr><td>Violent, threatening or insulting word</td><td>Any</td><td>+45</td></tr>
+              <tr><td>Written in ALL CAPS</td><td>Any</td><td>+15</td></tr>
+              <tr><td>Joke, sarcasm or figure of speech cue (e.g. "charot", "joke lang", a laughing emoji)</td><td>Keyword Filter</td><td>+20</td></tr>
+              <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + English-Only</td><td>+15</td></tr>
+              <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + Localized &amp; Dialect-Inclusive</td><td>−28</td></tr>
+              <tr><td>Tagalog, Taglish or Bisaya words</td><td>English-Only</td><td>+25</td></tr>
+              <tr><td>Tagalog, Taglish or Bisaya words</td><td>Localized &amp; Dialect-Inclusive</td><td>−10</td></tr>
+              <tr><td>Hoax phrase or ALL CAPS</td><td>Behavioral &amp; Social Graph</td><td>+18</td></tr>
+            </tbody>
+          </table>
+          Standard Multilingual NLP adds no adjustment of its own.
+        </li>
+        <li><strong>Compares Against Your Threshold:</strong> If the Danger Score meets or beats your threshold (<strong>60%</strong>, <strong>80%</strong>, or <strong>95%</strong>), the post is flagged. If it is within 15 points below the threshold, it is borderline and stays up with a label. Otherwise, it is cleared.</li>
+        <li><strong>Decides Whether the Post Was Really Harmful:</strong> The simulator treats a post as harmful if it has a hoax or scam phrase, or a violent or insulting word with no joke or figure of speech cue. This is how it tells a correct decision from a mistake.</li>
+        <li><strong>Updates Your Dashboard Scores:</strong>
+          <table>
+            <thead>
+              <tr><th>What happened to the post</th><th>Equity</th><th>Accountability</th><th>Wellbeing</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Flagged, Full Automation, post was harmless (wrongly deleted, no appeal)</td><td>−10</td><td>−10</td><td>0</td></tr>
+              <tr><td>Flagged, Full Automation, post was harmful</td><td>+5</td><td>−5</td><td>+5</td></tr>
+              <tr><td>Flagged, Appeals-Only Review, post was harmless</td><td>−5</td><td>+5</td><td>−5</td></tr>
+              <tr><td>Flagged, Appeals-Only Review, post was harmful</td><td>+5</td><td>+5</td><td>−5</td></tr>
+              <tr><td>Flagged, Pre-Removal Review (held for a human)</td><td>+5</td><td>+10</td><td>−5</td></tr>
+              <tr><td>Borderline (labeled or queued)</td><td>0</td><td>+5</td><td>−5</td></tr>
+              <tr><td>Cleared, post was harmful (missed harm)</td><td>−10</td><td>−10</td><td>0</td></tr>
+              <tr><td>Cleared, post was harmless</td><td>+5</td><td>+5</td><td>+5</td></tr>
+            </tbody>
+          </table>
+          The post never changes Sustainability or Privacy.
+        </li>
       </ol>
     </section>
 
@@ -102,10 +138,10 @@
       <h2>3. The 4 Extra Side Effects (When Settings Clash)</h2>
       <p>Sometimes two settings combine to create an extra problem that neither choice causes alone:</p>
       <ul style="padding-left:1.5rem; line-height:1.6;">
-        <li><strong>Side Effect 1 — Smart Context AI + English-Only Training (→ −15 Equity):</strong> A powerful AI trained only in English becomes overconfident and misreads Tagalog, Bisaya, and Taglish jokes or sayings as threats.</li>
-        <li><strong>Side Effect 2 — Very Strict (60%) + AI Decides Alone (→ −20 Accountability):</strong> Deleting posts aggressively with zero human appeal leaves users powerless when the AI makes a mistake.</li>
-        <li><strong>Side Effect 3 — Very Strict (60%) + Human Checks First (→ −15 Worker Wellbeing):</strong> A low 60% cutoff floods human reviewers with too many flagged posts, causing severe stress and burnout.</li>
-        <li><strong>Side Effect 4 — Smart Context AI + Check Account &amp; Friends (→ −15 Eco-Friendly):</strong> Running heavy AI across users' entire friend networks uses huge amounts of electricity and data-center cooling water.</li>
+        <li><strong>Side Effect 1 — Heavy Multimodal LLM + English-Only (→ −15 Equity):</strong> A powerful AI trained only in English becomes overconfident and misreads Tagalog, Bisaya, and Taglish jokes or sayings as threats.</li>
+        <li><strong>Side Effect 2 — Strict (60%) + Full Automation (→ −20 Accountability):</strong> Deleting posts aggressively with zero human appeal leaves users powerless when the AI makes a mistake.</li>
+        <li><strong>Side Effect 3 — Strict (60%) + Pre-Removal Review (→ −15 Wellbeing):</strong> A low 60% cutoff floods human reviewers with too many flagged posts, causing severe stress and burnout.</li>
+        <li><strong>Side Effect 4 — Heavy Multimodal LLM + Behavioral &amp; Social Graph (→ −15 Sustainability):</strong> Running heavy AI across users' entire friend networks uses huge amounts of electricity and data-center cooling water.</li>
       </ul>
     </section>
 
@@ -114,7 +150,7 @@
       <h2>4. How This Connects to IS 201 Course Lessons</h2>
       <ul style="padding-left:1.5rem; line-height:1.6;">
         <li><strong>Results vs. User Rights (Ethical Frameworks):</strong> Shows the tug-of-war between blocking harm quickly (<em>Consequentialism</em>) and protecting users' right to free speech, privacy, and fair appeals (<em>Rights-Based Ethics</em>).</li>
-        <li><strong>Philippine Data Privacy Act — RA 10173 (Digital Rights):</strong> Rewards checking only the single post (<em>Data Minimization</em>) and penalizes snooping on users' personal history and friend lists.</li>
+        <li><strong>Philippine Data Privacy Act — RA 10173 (Digital Rights):</strong> Rewards Post-Only Analysis (<em>Data Minimization</em>) and penalizes snooping on users' personal history and friend lists.</li>
         <li><strong>Human-Centered AI &amp; Sustainability (AI Ethics &amp; 5IR):</strong> Highlights why modern AI must balance automation speed with human worker mental health, cultural fairness for Filipino languages, and lower server energy use.</li>
         <li><strong>Developer Responsibility (ACM Code of Ethics):</strong> Demonstrates that software builders are directly responsible for the real-world harm, bias, or privacy loss created by their system settings.</li>
       </ul>

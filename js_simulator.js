@@ -503,11 +503,14 @@ function updateUI(scores, interactions, notes, mathLog) {
   // Trade-off summary
   const maxVal = Math.max(...scores);
   const minVal = Math.min(...scores);
-  const strongest = names[scores.indexOf(maxVal)];
-  const weakest = names[scores.indexOf(minVal)];
+  // List every indicator that shares the top or bottom score, so ties are not hidden
+  const namesWith = (v) => names.filter((_, i) => scores[i] === v).map(n => n.trim()).join(' and ');
+  const strongest = namesWith(maxVal);
+  const weakest = namesWith(minVal);
 
-  document.getElementById('tradeoff-summary').innerHTML =
-    `<strong>Current Ethical Trade-Off:</strong> Strongest on <strong>${strongest} (${maxVal})</strong>, weakest on <strong>${weakest} (${minVal})</strong>. Improving ${weakest} requires sacrificing another value.`;
+  document.getElementById('tradeoff-summary').innerHTML = maxVal === minVal
+    ? `<strong>Current Ethical Trade-Off:</strong> All indicators are tied at <strong>${maxVal}</strong>.`
+    : `<strong>Current Ethical Trade-Off:</strong> Strongest on <strong>${strongest} (${maxVal})</strong>, weakest on <strong>${weakest} (${minVal})</strong>. Improving ${weakest} requires sacrificing another value.`;
 
   // Active interactions
   const intContainer = document.getElementById('active-interactions');
@@ -526,6 +529,7 @@ function syncButtonsToState() {
   document.querySelectorAll('.opt-btn[data-group]').forEach(btn => {
     const isSelected = state[btn.dataset.group] === btn.dataset.value;
     btn.classList.toggle('selected', isSelected);
+    btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
   });
 }
 
@@ -589,4 +593,5 @@ document.getElementById('toggle-math-btn').addEventListener('click', () => {
 });
 
 // Initialize on load
+syncButtonsToState();
 calculateModel();
