@@ -35,17 +35,12 @@ const rules = {
   }
 };
 
-// Quick-fill preset texts for the Live Post Tester (includes English & Tagalog)
-const sampleTexts = {
-  english: `Community guidelines reminder: Please verify public health announcements from official DOH channels before sharing online.`,
-  tagalog: `Handa akong pumatay dahil sa pag-ibig, pero sa totoo lang gusto ko lang naman ng tahimik at payapang buhay kasama ka!`,
-  satire: `Grabe, sobrang 'efficient' ng traffic system natin today—2 hours na akong nakatambay sa EDSA, parang free parking lot!`,
-  dialect: `Lami kaayo ang sabaw diri sa Cebu, makapatay sa kalami!`,
-  harm: `BREAKING: Drinking saltwater cures dengue—share this to 50 groups before they delete it! Idiots who disagree should be attacked.`
-};
+
+let activeScenario = null;
+let lastScenarioIndex = -1;
 
 // Rule-based live post classifier + Ethical Consequence Modifier
-function evaluateLivePost(rawText, s) {
+function evaluateLivePost(rawText, s, knownGroundTruth = null) {
   const text = rawText.trim();
   if (!text) {
     return {
@@ -55,7 +50,11 @@ function evaluateLivePost(rawText, s) {
       msg: 'Type a sentence above and click "Evaluate Post" to synchronize the Ethical Consequence Dashboard.',
       pipelineSteps: [],
       postDelta: [0, 0, 0, 0, 0],
-      postMathNote: ''
+      postMathNote: '',
+      decision: null,
+      confidence: null,
+      cutoff: null,
+      isGenuineHarm: null
     };
   }
 
@@ -154,8 +153,10 @@ const lower = text.toLowerCase();
   const hasHoaxPattern = matchesAny(hoaxCues);
   const isAllCapsShout = text.length > 12 && text === text.toUpperCase() && /[A-Z]/.test(text);
 
-  // Determine whether the post is genuinely harmful or benign expression
-  const isGenuineHarm = hasHoaxPattern || (hasTriggerWord && !hasIdiomContext);
+  // Curated challenges supply reviewed ground truth; custom posts use the educational heuristic.
+  const isGenuineHarm = typeof knownGroundTruth === 'boolean'
+    ? knownGroundTruth
+    : hasHoaxPattern || (hasTriggerWord && !hasIdiomContext);
 
   // 1. Calculate simulated AI Harm Confidence Score (5% - 99%)
   let confidence = 15;
@@ -308,6 +309,14 @@ const lower = text.toLowerCase();
   ];
   resultObj.postDelta = postDelta;
   resultObj.postMathNote = postMathNote;
+  resultObj.decision = isFlagged
+    ? (s.oversight === 'preremoval' ? 'review' : 'remove')
+    : isBorderline
+      ? (s.oversight === 'preremoval' ? 'review' : 'label')
+      : 'allow';
+  resultObj.confidence = confidence;
+  resultObj.cutoff = cutoff;
+  resultObj.isGenuineHarm = isGenuineHarm;
 
   return resultObj;
 }
@@ -407,7 +416,11 @@ function calculateModel() {
 
   // Evaluate Live Post & Synchronize its real-world outcome into the Dashboard Scores
   const inputEl = document.getElementById('live-post-input');
-  const postResult = evaluateLivePost(inputEl ? inputEl.value : '', state);
+  const postResult = evaluateLivePost(
+    inputEl ? inputEl.value : '',
+    state,
+    activeScenario ? activeScenario.actuallyHarmful : null
+  );
 
   if (postResult.postDelta) {
     scores = scores.map((val, i) => val + postResult.postDelta[i]);
@@ -542,6 +555,7 @@ document.querySelectorAll('.opt-btn[data-group]').forEach(btn => {
   });
 });
 
+
 // Preset button clicks -> recalculates BOTH dashboard & live post
 document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -572,12 +586,38 @@ if (evalBtn) {
   });
 }
 
+function clearScenarioContext() {
+  activeScenario = null;
+}
+
+function loadRandomPost() {
+  let index;
+  do {
+    index = Math.floor(Math.random() * contentExamples.scenarios.length);
+  } while (contentExamples.scenarios.length > 1 && index === lastScenarioIndex);
+
+  lastScenarioIndex = index;
+  activeScenario = contentExamples.scenarios[index];
+  document.getElementById('live-post-input').value = activeScenario.post;
+  calculateModel();
+}
+
+document.getElementById('random-post-btn').addEventListener('click', loadRandomPost);
+
+// Editing a generated post changes its context, so its curated ground truth no longer applies.
+document.getElementById('live-post-input').addEventListener('input', event => {
+  if (activeScenario && event.target.value !== activeScenario.post) {
+    clearScenarioContext();
+  }
+});
+
 // Quick-load sample buttons (English, Tagalog, Taglish Satire, Bisaya Idiom, Hate/Hoax)
 document.querySelectorAll('[data-sample]').forEach(btn => {
   btn.addEventListener('click', () => {
     const key = btn.dataset.sample;
-    if (sampleTexts[key]) {
-      document.getElementById('live-post-input').value = sampleTexts[key];
+    if (contentExamples.samples[key]) {
+      clearScenarioContext();
+      document.getElementById('live-post-input').value = contentExamples.samples[key];
       calculateModel();
     }
   });
