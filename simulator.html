@@ -26,6 +26,7 @@
       <button class="preset-btn" data-preset="bigtech">Full Automation</button>
       <button class="preset-btn" data-preset="rights">Human-Centered</button>
       <button class="preset-btn" data-preset="eco">Privacy-First</button>
+
     </div>
 
     <div class="sim-grid">
@@ -126,6 +127,7 @@
           <div class="mock-post-header" style="flex-wrap:wrap; gap:0.4rem;">
             <strong>Choose &amp; Write Your Post</strong>
             <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              <button type="button" class="preset-btn random-post-btn" id="random-post-btn">🎲 Random Post</button>
               <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="english">English</button>
               <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="tagalog">Tagalog</button>
               <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="satire">Taglish</button>
@@ -134,12 +136,14 @@
             </div>
           </div>
 
+
           <textarea
             id="live-post-input"
             rows="3"
             placeholder="Type any Tagalog, Taglish, Bisaya, or English post here to test how your current AI settings react..."
             style="width:100%; padding:0.6rem; border:1px solid #cbd5e1; border-radius:6px; font-family:inherit; font-size:0.88rem; margin:0.45rem 0; resize:vertical;"
           >Grabe, sobrang 'efficient' ng traffic system natin today—2 hours na akong nakatambay sa EDSA, parang free parking lot!</textarea>
+
 
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.55rem;">
             <button type="button" id="evaluate-post-btn" class="cta-btn" style="margin-top:0; padding:0.45rem 1rem; font-size:0.85rem; border:none; cursor:pointer;">
@@ -148,7 +152,8 @@
             <span id="eval-timestamp" style="font-size:0.75rem; color:#64748b;">Ready</span>
           </div>
 
-          <div class="mock-outcome" id="mock-post-outcome"></div>
+          <div class="mock-outcome" id="mock-post-outcome" aria-live="polite"></div>
+
         </div>
         </section>
 
@@ -224,6 +229,7 @@
     </div>
   </main>
 
+  <script src="js_content_examples.js"></script>
   <script src="js_simulator.js"></script>
 </body>
 </html>

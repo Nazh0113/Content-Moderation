@@ -156,6 +156,7 @@ main li:last-child { margin-bottom: 0; }
 }
 .preset-btn:hover { background: var(--primary); color: #ffffff; }
 
+
 /* Balanced Two-Column Simulator Grid */
 .sim-grid {
   display: grid;
@@ -263,6 +264,14 @@ main li:last-child { margin-bottom: 0; }
   border-radius: 6px;
   font-weight: 500;
   line-height: 1.45;
+}
+
+.random-post-btn {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
 }
 
 /* Evaluate Post Button Hover & Click Feedback */
