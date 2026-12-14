@@ -238,12 +238,15 @@ main {
 }
 .text-link:hover { text-decoration-color: currentColor; }
 
-.presentation-note {
-  margin-top: var(--content-copy-gap);
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
+.presentation-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg);
 }
-.presentation-note p { font-size: var(--type-label); margin-bottom: 0; }
+.presentation-example { margin-block-start: var(--content-copy-gap); }
 
 .model-section { min-width: 0; }
 .model-section-wide { grid-column: 1 / -1; }
