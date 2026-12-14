@@ -294,7 +294,7 @@ const lower = text.toLowerCase();
       };
     } else {
       stepGovernance = 'Appeals-Only Review removed the post and offered an appeal. A reviewer may see the dispute.';
-      const equity = (!isGenuineHarm && hasLocalLang) ? -10 : 0;
+      const equity = (!isGenuineHarm && hasLocalLang) ? -5 : 0;
       postDelta = [equity, 0, 0, 0, -5];
       postMathNote = noteFromDelta('Removed with appeal', postDelta);
       resultObj = {
