@@ -5,12 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>How the Model Works | Content Moderation Ethics</title>
   <link rel="icon" type="image/png" href="assets/images/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inclusive+Sans:ital,wght@0,300..700;1,300..700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="assets/css/site.css" />
+  <script src="assets/js/navigation.js" defer></script>
 </head>
 <body>
   <header>
     <h1>Content Moderation Ethics Simulator</h1>
-    <nav>
+    <button type="button" class="nav-toggle" aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false" hidden>
+      <svg class="nav-toggle-menu" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <svg class="nav-toggle-close" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m18 6-12 12M6 6l12 12" />
+      </svg>
+    </button>
+    <nav id="site-navigation" aria-label="Primary">
       <a href="index.html" class="icon-label">
         <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
@@ -61,64 +76,66 @@
         Each choice you make adds or subtracts points across five real-world areas: 
         <strong>Equity</strong>, <strong>Accountability</strong>, <strong>Sustainability</strong>, <strong>Privacy</strong>, and <strong>Wellbeing</strong>.
       </p>
-      <p style="font-size:0.86rem; color:var(--muted);">
+      <p>
         <em>Note: These point weights are educational estimates designed to show real-world ethical trade-offs—not exact industry measurements.</em>
       </p>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Your Choice &amp; Options</th>
-            <th>Equity</th>
-            <th>Accountability</th>
-            <th>Sustainability</th>
-            <th>Privacy</th>
-            <th>Wellbeing</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>1. AI Detection Architecture</strong><br>Keyword Filter / Standard Multilingual NLP / Heavy Multimodal LLM</td>
-            <td>−10 / 0 / +10</td>
-            <td>+5 / 0 / −10</td>
-            <td>+20 / 0 / −20</td>
-            <td>+5 / 0 / −5</td>
-            <td>0 / 0 / +5</td>
-          </tr>
-          <tr>
-            <td><strong>2. Automated Enforcement Threshold</strong><br>Strict (60%) / Balanced (80%) / Permissive (95%)</td>
-            <td>−15 / +5 / −5</td>
-            <td>−10 / +5 / +5</td>
-            <td>−5 / 0 / +5</td>
-            <td>0 / 0 / +5</td>
-            <td>−5 / 0 / +5</td>
-          </tr>
-          <tr>
-            <td><strong>3. Linguistic Dataset Scope</strong><br>English-Only / Localized &amp; Dialect-Inclusive</td>
-            <td>−15 / +15</td>
-            <td>0 / +5</td>
-            <td>+5 / −5</td>
-            <td>0 / 0</td>
-            <td>0 / 0</td>
-          </tr>
-          <tr>
-            <td><strong>4. Human-in-the-Loop Governance</strong><br>Full Automation / Appeals-Only Review / Pre-Removal Review</td>
-            <td>−5 / +5 / +10</td>
-            <td>−15 / +10 / +15</td>
-            <td>+5 / 0 / −5</td>
-            <td>+5 / 0 / −5</td>
-            <td>+15 / −5 / −10</td>
-          </tr>
-          <tr>
-            <td><strong>5. User Profiling &amp; Data Scope (RA 10173)</strong><br>Post-Only Analysis / Behavioral &amp; Social Graph</td>
-            <td>0 / +5</td>
-            <td>+5 / −10</td>
-            <td>+5 / −5</td>
-            <td>+15 / −20</td>
-            <td>0 / 0</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-scroll" role="region" aria-label="Base score changes by setting" tabindex="0">
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th>Your Choice &amp; Options</th>
+              <th>Equity</th>
+              <th>Accountability</th>
+              <th>Sustainability</th>
+              <th>Privacy</th>
+              <th>Wellbeing</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. AI Detection Architecture</strong><br>Keyword Filter / Standard Multilingual NLP / Heavy Multimodal LLM</td>
+              <td>−10 / 0 / +10</td>
+              <td>+5 / 0 / −10</td>
+              <td>+20 / 0 / −20</td>
+              <td>+5 / 0 / −5</td>
+              <td>0 / 0 / +5</td>
+            </tr>
+            <tr>
+              <td><strong>2. Automated Enforcement Threshold</strong><br>Strict (60%) / Balanced (80%) / Permissive (95%)</td>
+              <td>−15 / +5 / −5</td>
+              <td>−10 / +5 / +5</td>
+              <td>−5 / 0 / +5</td>
+              <td>0 / 0 / +5</td>
+              <td>−5 / 0 / +5</td>
+            </tr>
+            <tr>
+              <td><strong>3. Linguistic Dataset Scope</strong><br>English-Only / Localized &amp; Dialect-Inclusive</td>
+              <td>−15 / +15</td>
+              <td>0 / +5</td>
+              <td>+5 / −5</td>
+              <td>0 / 0</td>
+              <td>0 / 0</td>
+            </tr>
+            <tr>
+              <td><strong>4. Human-in-the-Loop Governance</strong><br>Full Automation / Appeals-Only Review / Pre-Removal Review</td>
+              <td>−5 / +5 / +10</td>
+              <td>−15 / +10 / +15</td>
+              <td>+5 / 0 / −5</td>
+              <td>+5 / 0 / −5</td>
+              <td>+15 / −5 / −10</td>
+            </tr>
+            <tr>
+              <td><strong>5. User Profiling &amp; Data Scope (RA 10173)</strong><br>Post-Only Analysis / Behavioral &amp; Social Graph</td>
+              <td>0 / +5</td>
+              <td>+5 / −10</td>
+              <td>+5 / −5</td>
+              <td>+15 / −20</td>
+              <td>0 / 0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- Section 2: How the Live Post Tester Works -->
@@ -127,42 +144,46 @@
       <p>When you type or load a post in the simulator, the system checks it in four steps. The post's result is then added on top of the scores from your five choices.</p>
       <ol style="padding-left:1.5rem; line-height:1.6;">
         <li><strong>Calculates a Danger Score (5% to 99%):</strong> Every post starts at <strong>15%</strong>, then:
-          <table>
-            <thead>
-              <tr><th>What the post contains</th><th>Setting</th><th>Danger Score</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Hoax or scam phrase (e.g. "share before they delete")</td><td>Any</td><td>+48</td></tr>
-              <tr><td>Violent, threatening or insulting word</td><td>Any</td><td>+45</td></tr>
-              <tr><td>Written in ALL CAPS</td><td>Any</td><td>+15</td></tr>
-              <tr><td>Joke, sarcasm or figure of speech cue (e.g. "charot", "joke lang", a laughing emoji)</td><td>Keyword Filter</td><td>+20</td></tr>
-              <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + English-Only</td><td>+15</td></tr>
-              <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + Localized &amp; Dialect-Inclusive</td><td>−28</td></tr>
-              <tr><td>Tagalog, Taglish or Bisaya words</td><td>English-Only</td><td>+25</td></tr>
-              <tr><td>Tagalog, Taglish or Bisaya words</td><td>Localized &amp; Dialect-Inclusive</td><td>−10</td></tr>
-              <tr><td>Hoax phrase or ALL CAPS</td><td>Behavioral &amp; Social Graph</td><td>+18</td></tr>
-            </tbody>
-          </table>
+          <div class="table-scroll" role="region" aria-label="Danger score adjustments" tabindex="0">
+            <table>
+              <thead>
+                <tr><th>What the post contains</th><th>Setting</th><th>Danger Score</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Hoax or scam phrase (e.g. "share before they delete")</td><td>Any</td><td>+48</td></tr>
+                <tr><td>Violent, threatening or insulting word</td><td>Any</td><td>+45</td></tr>
+                <tr><td>Written in ALL CAPS</td><td>Any</td><td>+15</td></tr>
+                <tr><td>Joke, sarcasm or figure of speech cue (e.g. "charot", "joke lang", a laughing emoji)</td><td>Keyword Filter</td><td>+20</td></tr>
+                <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + English-Only</td><td>+15</td></tr>
+                <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + Localized &amp; Dialect-Inclusive</td><td>−28</td></tr>
+                <tr><td>Tagalog, Taglish or Bisaya words</td><td>English-Only</td><td>+25</td></tr>
+                <tr><td>Tagalog, Taglish or Bisaya words</td><td>Localized &amp; Dialect-Inclusive</td><td>−10</td></tr>
+                <tr><td>Hoax phrase or ALL CAPS</td><td>Behavioral &amp; Social Graph</td><td>+18</td></tr>
+              </tbody>
+            </table>
+          </div>
           Standard Multilingual NLP adds no adjustment of its own.
         </li>
         <li><strong>Compares Against Your Threshold:</strong> If the Danger Score meets or beats your threshold (<strong>60%</strong>, <strong>80%</strong>, or <strong>95%</strong>), the post is flagged. If it is within 15 points below the threshold, it is borderline and stays up with a label. Otherwise, it is cleared.</li>
         <li><strong>Decides Whether the Post Was Really Harmful:</strong> The simulator treats a post as harmful if it has a hoax or scam phrase, or a violent or insulting word with no joke or figure of speech cue. This is how it tells a correct decision from a mistake.</li>
         <li><strong>Updates Your Dashboard Scores:</strong>
-          <table>
-            <thead>
-              <tr><th>What happened to the post</th><th>Equity</th><th>Accountability</th><th>Wellbeing</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Flagged, Full Automation, post was harmless (wrongly deleted, no appeal)</td><td>−10</td><td>−10</td><td>0</td></tr>
-              <tr><td>Flagged, Full Automation, post was harmful</td><td>+5</td><td>−5</td><td>+5</td></tr>
-              <tr><td>Flagged, Appeals-Only Review, post was harmless</td><td>−5</td><td>+5</td><td>−5</td></tr>
-              <tr><td>Flagged, Appeals-Only Review, post was harmful</td><td>+5</td><td>+5</td><td>−5</td></tr>
-              <tr><td>Flagged, Pre-Removal Review (held for a human)</td><td>+5</td><td>+10</td><td>−5</td></tr>
-              <tr><td>Borderline (labeled or queued)</td><td>0</td><td>+5</td><td>−5</td></tr>
-              <tr><td>Cleared, post was harmful (missed harm)</td><td>−10</td><td>−10</td><td>0</td></tr>
-              <tr><td>Cleared, post was harmless</td><td>+5</td><td>+5</td><td>+5</td></tr>
-            </tbody>
-          </table>
+          <div class="table-scroll" role="region" aria-label="Dashboard score changes by post outcome" tabindex="0">
+            <table>
+              <thead>
+                <tr><th>What happened to the post</th><th>Equity</th><th>Accountability</th><th>Wellbeing</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Flagged, Full Automation, post was harmless (wrongly deleted, no appeal)</td><td>−10</td><td>−10</td><td>0</td></tr>
+                <tr><td>Flagged, Full Automation, post was harmful</td><td>+5</td><td>−5</td><td>+5</td></tr>
+                <tr><td>Flagged, Appeals-Only Review, post was harmless</td><td>−5</td><td>+5</td><td>−5</td></tr>
+                <tr><td>Flagged, Appeals-Only Review, post was harmful</td><td>+5</td><td>+5</td><td>−5</td></tr>
+                <tr><td>Flagged, Pre-Removal Review (held for a human)</td><td>+5</td><td>+10</td><td>−5</td></tr>
+                <tr><td>Borderline (labeled or queued)</td><td>0</td><td>+5</td><td>−5</td></tr>
+                <tr><td>Cleared, post was harmful (missed harm)</td><td>−10</td><td>−10</td><td>0</td></tr>
+                <tr><td>Cleared, post was harmless</td><td>+5</td><td>+5</td><td>+5</td></tr>
+              </tbody>
+            </table>
+          </div>
           The post never changes Sustainability or Privacy.
         </li>
       </ol>

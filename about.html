@@ -5,12 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>References &amp; AI Use | Content Moderation Ethics</title>
   <link rel="icon" type="image/png" href="assets/images/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inclusive+Sans:ital,wght@0,300..700;1,300..700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="assets/css/site.css" />
+  <script src="assets/js/navigation.js" defer></script>
 </head>
 <body>
   <header>
     <h1>Content Moderation Ethics Simulator</h1>
-    <nav>
+    <button type="button" class="nav-toggle" aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false" hidden>
+      <svg class="nav-toggle-menu" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <svg class="nav-toggle-close" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m18 6-12 12M6 6l12 12" />
+      </svg>
+    </button>
+    <nav id="site-navigation" aria-label="Primary">
       <a href="index.html" class="icon-label">
         <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
@@ -52,10 +67,10 @@
     </nav>
   </header>
 
-  <main>
-    <section class="card">
+  <main class="content-grid references-grid">
+    <section class="references-list">
       <h2>References</h2>
-      <ul style="padding-left:1.5rem;">
+      <ul>
         <li>Association for Computing Machinery. (2018). <em>ACM Code of Ethics and Professional Conduct</em>. https://www.acm.org/code-of-ethics</li>
         <li>Gorwa, R., Binns, R., &amp; Katzenbach, C. (2020). Algorithmic content moderation: Technical and political challenges in the automation of platform governance. <em>Big Data &amp; Society</em>, 7(1).</li>
         <li>National Privacy Commission. (2012). <em>Data Privacy Act (2012)-Republic Act No. 10173.</em>.</li>
@@ -65,44 +80,46 @@
       </ul>
     </section>
 
-    <section class="card">
-      <h2>Generative AI Use Disclosure</h2>
-      <p>In accordance with IS 201 guidelines, generative AI tools were used to assist with brainstorming scenario variables, structuring HTML/CSS boilerplates, and debugging JavaScript event listeners. All ethical rules, interaction justifications, literature citations, and numerical balance validations were authored, verified, and tested independently by our group members.</p>
-    </section>
+    <div class="content-sidebar references-sidebar">
+      <section class="card">
+        <h2>Generative AI Use Disclosure</h2>
+        <p>In accordance with IS 201 guidelines, generative AI tools were used to assist with brainstorming scenario variables, structuring HTML/CSS boilerplates, and debugging JavaScript event listeners. All ethical rules, interaction justifications, literature citations, and numerical balance validations were authored, verified, and tested independently by our group members.</p>
+      </section>
 
-    <section class="card">
-      <h2>Group Member Contributions</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Member Name</th>
-            <th>Role &amp; Responsibilities</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Bigtas, Khalil Shamir</td>
-            <td>Contributions:</td>
-          </tr>
-          <tr>
-            <td>Curato, Avelino</td>
-            <td>Contributions:</td>
-          </tr>
-          <tr>
-            <td>Edora, Maria Alena</td>
-            <td>Contributions:</td>
-          </tr>
-          <tr>
-            <td>Guiamlod, Nasser</td>
-            <td>Contributions:</td>
-          </tr>
-          <tr>
-            <td>Jimenez, Christoper Marlo</td>
-            <td>Contributions:</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
+      <section class="card">
+        <h2>Group Member Contributions</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Member Name</th>
+              <th>Role &amp; Responsibilities</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Bigtas, Khalil Shamir</td>
+              <td>Contributions:</td>
+            </tr>
+            <tr>
+              <td>Curato, Avelino</td>
+              <td>Contributions:</td>
+            </tr>
+            <tr>
+              <td>Edora, Maria Alena</td>
+              <td>Contributions:</td>
+            </tr>
+            <tr>
+              <td>Guiamlod, Nasser</td>
+              <td>Contributions:</td>
+            </tr>
+            <tr>
+              <td>Jimenez, Christoper Marlo</td>
+              <td>Contributions:</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
   </main>
 </body>
 </html>

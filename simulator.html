@@ -5,13 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Simulator | Content Moderation Ethics</title>
   <link rel="icon" type="image/png" href="assets/images/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inclusive+Sans:ital,wght@0,300..700;1,300..700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="assets/css/site.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+  <script src="assets/js/navigation.js" defer></script>
 </head>
 <body>
   <header>
     <h1>Content Moderation Ethics Simulator</h1>
-    <nav>
+    <button type="button" class="nav-toggle" aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false" hidden>
+      <svg class="nav-toggle-menu" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <svg class="nav-toggle-close" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m18 6-12 12M6 6l12 12" />
+      </svg>
+    </button>
+    <nav id="site-navigation" aria-label="Primary">
       <a href="index.html" class="icon-label">
         <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
@@ -53,7 +68,7 @@
     </nav>
   </header>
 
-  <main>
+  <main class="simulator">
     <!-- ONE-CLICK POLICY PRESETS -->
     <div class="preset-bar">
       <span class="preset-label">Policy Archetype:</span>
@@ -142,7 +157,7 @@
           </div>
         </div>
 
-        <div class="decision-group" style="margin-bottom:0;">
+        <div class="decision-group">
           <h3>User Profiling &amp; Data Scope (RA 10173)</h3>
           <p class="decision-desc">How much personal data is analyzed per post?</p>
           <div class="btn-row">
@@ -159,17 +174,17 @@
 
         <!-- LIVE INTERACTIVE POST TESTER -->
         <div class="mock-post-box">
-          <div class="mock-post-header" style="flex-wrap:wrap; gap:0.4rem;">
+          <div class="mock-post-header">
             <strong>Choose &amp; Write Your Post</strong>
-            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
-              <button type="button" class="preset-btn random-post-btn icon-label" id="random-post-btn">
+            <div class="mock-post-samples">
+              <button type="button" class="preset-btn icon-label" id="random-post-btn">
                 <svg class="lucide-icon" aria-hidden="true"><use href="#lucide-dice-5"></use></svg> Random Post
               </button>
-              <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="english">English</button>
-              <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="tagalog">Tagalog</button>
-              <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="satire">Taglish</button>
-              <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="dialect">Bisaya</button>
-              <button type="button" class="preset-btn" style="font-size:0.75rem; padding:0.2rem 0.5rem;" data-sample="harm">Hate/Hoax</button>
+              <button type="button" class="preset-btn" data-sample="english">English</button>
+              <button type="button" class="preset-btn" data-sample="tagalog">Tagalog</button>
+              <button type="button" class="preset-btn" data-sample="satire">Taglish</button>
+              <button type="button" class="preset-btn" data-sample="dialect">Bisaya</button>
+              <button type="button" class="preset-btn" data-sample="harm">Hate/Hoax</button>
             </div>
           </div>
 
@@ -178,16 +193,15 @@
             id="live-post-input"
             rows="3"
             placeholder="Type any Tagalog, Taglish, Bisaya, or English post here to test how your current AI settings react..."
-            style="width:100%; padding:0.6rem; border:1px solid #cbd5e1; border-radius:6px; font-family:inherit; font-size:0.88rem; margin:0.45rem 0; resize:vertical;"
           >Grabe, sobrang 'efficient' ng traffic system natin today—2 hours na akong nakatambay sa EDSA, parang free parking lot!</textarea>
 
 
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.55rem;">
-            <button type="button" id="evaluate-post-btn" class="cta-btn icon-label" style="margin-top:0; padding:0.45rem 1rem; font-size:0.85rem; border:none; cursor:pointer;">
+          <div class="mock-post-actions">
+            <button type="button" id="evaluate-post-btn" class="cta-btn icon-label">
               <svg class="lucide-icon" aria-hidden="true"><use href="#lucide-play"></use></svg>
               <span>Evaluate Post</span>
             </button>
-            <span id="eval-timestamp" style="font-size:0.75rem; color:#64748b;">Ready</span>
+            <span id="eval-timestamp">Ready</span>
           </div>
 
           <div class="mock-outcome" id="mock-post-outcome" aria-live="polite"></div>
@@ -200,7 +214,7 @@
         <h2>2. Ethical Consequence Dashboard</h2>
         <p class="decision-desc">Every score starts at <strong>50</strong> (the dashed line). Higher numbers are better—notice how raising one score often lowers another.</p>
 
-        <div style="max-width: 340px; margin: 0.5rem auto 1rem auto;">
+        <div class="radar-chart">
           <canvas id="ethicsRadarChart"></canvas>
         </div>
 
@@ -289,12 +303,12 @@
 
         <div class="alert-box" id="tradeoff-summary"></div>
 
-        <div style="margin-top:0.9rem;">
+        <div class="dashboard-section">
           <h3>Triggered Variable Interactions</h3>
           <div id="active-interactions"></div>
         </div>
 
-        <div style="margin-top:0.9rem;">
+        <div class="dashboard-section">
           <h3>Who Gains, Who Loses</h3>
           <ul id="stakeholder-list" role="list"></ul>
         </div>

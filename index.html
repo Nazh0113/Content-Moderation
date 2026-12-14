@@ -5,12 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Home | Content Moderation Ethics Simulator</title>
   <link rel="icon" type="image/png" href="assets/images/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inclusive+Sans:ital,wght@0,300..700;1,300..700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="assets/css/site.css" />
+  <script src="assets/js/navigation.js" defer></script>
 </head>
 <body>
   <header>
     <h1>Content Moderation Ethics Simulator</h1>
-    <nav>
+    <button type="button" class="nav-toggle" aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false" hidden>
+      <svg class="nav-toggle-menu" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <svg class="nav-toggle-close" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m18 6-12 12M6 6l12 12" />
+      </svg>
+    </button>
+    <nav id="site-navigation" aria-label="Primary">
       <a href="index.html" class="icon-label active" aria-current="page">
         <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
@@ -52,37 +67,36 @@
     </nav>
   </header>
 
-  <main>
-    <section class="card">
-      <h2>Guiding Question</h2>
-      <p><em>"How can technological decisions be modeled to demonstrate their consequences for equity, governance, and sustainability?"</em></p>
-      <a href="simulator.html" class="cta-btn icon-label">
-        Launch the Simulator
-        <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 12h14" />
-          <path d="m12 5 7 7-7 7" />
-        </svg>
-      </a>
-    </section>
+  <main class="content-grid home-grid">
+    <div class="content-sidebar">
+      <section class="card home-question">
+        <h2>Guiding Question</h2>
+        <p><em>"How can technological decisions be modeled to demonstrate their consequences for equity, governance, and sustainability?"</em></p>
+        <a href="simulator.html" class="cta-btn icon-label">
+          Launch the Simulator
+          <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </section>
 
-    <section class="card">
-      <h2>Our Group: Mga Alagad ni Turing</h2>
-      <p>IS 201 Final Project, University of the Philippines Open University</p>
-      <ul>
-        <li>Khalil Shamir Bigtas</li>
-        <li>Avelino Curato</li>
-        <li>Maria Alena Edora</li>
-        <li>Nasser Guiamlod</li>
-        <li>Christoper Marlo Jimenez</li>
-      </ul>
-    </section>
+      <section class="card home-video">
+        <h2>Group Presentation Video (10–12 Minutes)</h2>
+        <p>Watch our walkthrough of the ethical problem, rule-based model, live simulation trade-offs, and course concept applications.</p>
+        <div class="video-wrapper">
+          <!-- Replace YOUR_YOUTUBE_VIDEO_ID once uploaded -->
+          <iframe src="https://www.youtube.com/embed/YOUR_YOUTUBE_VIDEO_ID" title="IS 201 Ethics Simulator Presentation" allowfullscreen></iframe>
+        </div>
+      </section>
+    </div>
 
-    <section class="card">
+    <section class="home-scenario">
       <h2>The Scenario: AI Content Moderation</h2>
-      <p>Social media platforms rely on automated AI pipelines to detect hate speech, misinformation, and harmful content at scale. Yet what appears to be a purely technical optimization problem creates profound ethical dilemmas—especially in multilingual societies like the Philippines, where Tagalog, Taglish, regional dialects, and local political satire are frequently misclassified by Western-trained models.</p>
-      <br />
+      <p>Social media platforms rely on automated AI pipelines to detect hate speech, misinformation, and harmful content at scale.</p>
+      <p>Yet what appears to be a purely technical optimization problem creates profound ethical dilemmas—especially in multilingual societies like the Philippines, where Tagalog, Taglish, regional dialects, and local political satire are frequently misclassified by Western-trained models.</p>
       <h3>Key Stakeholders</h3>
-      <ul style="padding-left:1.5rem; margin-top:0.5rem;">
+      <ul>
         <li><strong>Everyday Platform Users:</strong> Seek safety from online harm without having legitimate speech wrongfully censored or personal data harvested.</li>
         <li><strong>Communities, Society &amp; Environment:</strong> Regional-language and marginalized communities (Tagalog, Taglish, Bisaya, community-created slang) who are disproportionately hit by false-positive takedowns, plus the general public, democratic society, and the environment affected by moderation at scale.</li>
         <li><strong>Human Content Moderators:</strong> Trust-and-safety workers who review escalated content and face psychological trauma and burnout.</li>
@@ -92,13 +106,16 @@
       </ul>
     </section>
 
-    <section class="card">
-      <h2>Group Presentation Video (10–12 Minutes)</h2>
-      <p>Watch our walkthrough of the ethical problem, rule-based model, live simulation trade-offs, and course concept applications.</p>
-      <div class="video-wrapper">
-        <!-- Replace YOUR_YOUTUBE_VIDEO_ID once uploaded -->
-        <iframe src="https://www.youtube.com/embed/YOUR_YOUTUBE_VIDEO_ID" title="IS 201 Ethics Simulator Presentation" allowfullscreen></iframe>
-      </div>
+    <section class="home-group">
+      <h2>Our Group: Mga Alagad ni Turing</h2>
+      <p>IS 201 Final Project, University of the Philippines Open University</p>
+      <ul>
+        <li>Khalil Shamir Bigtas</li>
+        <li>Avelino Curato</li>
+        <li>Maria Alena Edora</li>
+        <li>Nasser Guiamlod</li>
+        <li>Christoper Marlo Jimenez</li>
+      </ul>
     </section>
   </main>
 </body>

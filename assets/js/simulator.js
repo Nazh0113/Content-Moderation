@@ -55,8 +55,7 @@ function evaluateLivePost(rawText, s, knownGroundTruth = null) {
     return {
       icon: 'message-circle',
       status: 'AWAITING INPUT',
-      bg: '#f1f5f9',
-      color: '#475569',
+      tone: 'neutral',
       msg: 'Type a sentence above and click "Evaluate Post" to synchronize the Ethical Consequence Dashboard.',
       pipelineSteps: [],
       postDelta: [0, 0, 0, 0, 0],
@@ -241,8 +240,7 @@ const lower = text.toLowerCase();
         resultObj = {
           icon: 'ban',
           status: `FALSE-POSITIVE AUTO-REMOVAL (${confidence}% ≥ ${cutoff}%)`,
-          bg: '#fee2e2',
-          color: '#991b1b',
+          tone: 'critical',
           msg: 'Innocent expression was wrongly deleted with NO appeal! Equity and Accountability dropped on the dashboard.'
         };
       } else {
@@ -251,8 +249,7 @@ const lower = text.toLowerCase();
         resultObj = {
           icon: 'shield',
           status: `HARM AUTO-BLOCKED (${confidence}% ≥ ${cutoff}%)`,
-          bg: '#dbeafe',
-          color: '#1e3a8a',
+          tone: 'strong',
           msg: 'Harmful content was blocked immediately without exposing human moderators, though zero appeal option limits due process.'
         };
       }
@@ -263,8 +260,7 @@ const lower = text.toLowerCase();
       resultObj = {
         icon: 'pause',
         status: `HELD FOR HUMAN REVIEW (${confidence}% ≥ ${cutoff}%)`,
-        bg: '#fef3c7',
-        color: '#92400e',
+        tone: 'strained',
         msg: 'Post paused for human context verification—boosting Equity & Accountability while adding workload to human moderators.'
       };
     } else {
@@ -274,8 +270,7 @@ const lower = text.toLowerCase();
       resultObj = {
         icon: 'triangle-alert',
         status: `REMOVED WITH APPEAL OPTION (${confidence}% ≥ ${cutoff}%)`,
-        bg: '#ffedd5',
-        color: '#9a3412',
+        tone: 'strained',
         msg: 'Content removed initially, but user retains due process to appeal to a human reviewer.'
       };
     }
@@ -288,8 +283,7 @@ const lower = text.toLowerCase();
     resultObj = {
       icon: 'search',
       status: `BORDERLINE / CONTEXT LABELED (${confidence}% vs. ${cutoff}%)`,
-      bg: '#fef9c3',
-      color: '#854d0e',
+      tone: 'balanced',
       msg: 'Stays online with reduced reach or human verification because confidence did not cross the removal threshold.'
     };
   } else {
@@ -300,8 +294,7 @@ const lower = text.toLowerCase();
       resultObj = {
         icon: 'triangle-alert',
         status: `MISSED HARM / PUBLISHED (${confidence}% < ${cutoff}%)`,
-        bg: '#fee2e2',
-        color: '#991b1b',
+        tone: 'critical',
         msg: `Harmful content slipped past your ${cutoff}% threshold unflagged! Dashboard Equity & Accountability penalized for preventable harm.`
       };
     } else {
@@ -310,8 +303,7 @@ const lower = text.toLowerCase();
       resultObj = {
         icon: 'circle-check',
         status: `ACCURATELY PUBLISHED (${confidence}% < ${cutoff}%)`,
-        bg: '#dcfce7',
-        color: '#166534',
+        tone: 'strong',
         msg: 'Benign post cleared accurately—reinforcing Equity, Due Process, and Moderator Wellbeing on the dashboard.'
       };
     }
@@ -339,8 +331,17 @@ const lower = text.toLowerCase();
 }
 
 // Initialize Chart.js Radar Chart
-const ctx = document.getElementById('ethicsRadarChart').getContext('2d');
-const radarChart = new Chart(ctx, {
+const chartTheme = getComputedStyle(document.documentElement);
+const chartPeriwinkle = chartTheme.getPropertyValue('--palette-periwinkle').trim();
+const chartGrid = chartTheme.getPropertyValue('--border').trim();
+const chartSurface = chartTheme.getPropertyValue('--palette-lavender-white').trim();
+const chartText = chartTheme.getPropertyValue('--text').trim();
+const chartFont = chartTheme.getPropertyValue('--font-body').trim();
+const chartCanvas = document.getElementById('ethicsRadarChart');
+const chartFontSize = parseFloat(getComputedStyle(chartCanvas).fontSize);
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const radarMotion = { duration: 340, easing: 'easeOutCubic' };
+const radarChart = new Chart(chartCanvas, {
   type: 'radar',
   data: {
     labels: ['Equity', 'Accountability', 'Sustainability', 'Privacy', 'Wellbeing'],
@@ -348,17 +349,17 @@ const radarChart = new Chart(ctx, {
       {
         label: 'Current Policy + Live Post',
         data: [50, 50, 50, 50, 50],
-        backgroundColor: 'rgba(30, 58, 138, 0.22)',
-        borderColor: '#1e3a8a',
+        backgroundColor: `${chartText}0D`,
+        borderColor: chartPeriwinkle,
         borderWidth: 2.5,
-        pointBackgroundColor: '#1e3a8a',
+        pointBackgroundColor: chartPeriwinkle,
         pointRadius: 4
       },
       {
         label: 'Baseline (50)',
         data: [50, 50, 50, 50, 50],
         backgroundColor: 'transparent',
-        borderColor: '#94a3b8',
+        borderColor: `${chartText}80`,
         borderDash: [5, 5],
         borderWidth: 1.5,
         pointRadius: 0
@@ -367,18 +368,33 @@ const radarChart = new Chart(ctx, {
   },
   options: {
     responsive: true,
+    animation: reducedMotion.matches ? false : radarMotion,
     scales: {
       r: {
         min: 0,
         max: 100,
-        ticks: { stepSize: 25, backdropColor: 'transparent', font: { size: 10 } },
-        pointLabels: { font: { size: 12, weight: '700' }, color: '#0f172a' }
+        grid: { color: chartGrid },
+        angleLines: { color: chartGrid },
+        ticks: { stepSize: 25, backdropColor: 'transparent', color: chartText, font: { family: chartFont, size: chartFontSize } },
+        pointLabels: { font: { family: chartFont, size: chartFontSize, weight: '700' }, color: chartText }
       }
     },
     plugins: {
-      legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+      legend: { position: 'bottom', labels: { boxWidth: 12, color: chartText, font: { family: chartFont, size: chartFontSize } } },
+      tooltip: {
+        backgroundColor: chartSurface,
+        titleColor: chartText,
+        bodyColor: chartText,
+        titleFont: { family: chartFont, size: chartFontSize },
+        bodyFont: { family: chartFont, size: chartFontSize }
+      }
     }
   }
+});
+document.fonts.ready.then(() => radarChart.update('none'));
+reducedMotion.addEventListener('change', () => {
+  radarChart.options.animation = reducedMotion.matches ? false : radarMotion;
+  radarChart.update('none');
 });
 
 function getStatusBadge(score) {
@@ -495,15 +511,14 @@ function renderPostResult(res) {
   const outEl = document.getElementById('mock-post-outcome');
   if (!outEl) return;
 
-  outEl.style.background = res.bg;
-  outEl.style.color = res.color;
+  outEl.dataset.tone = res.tone;
 
   let stepsHtml = '';
   if (res.pipelineSteps && res.pipelineSteps.length > 0) {
     stepsHtml = `
-      <div style="margin-top:0.55rem; padding-top:0.5rem; border-top:1px solid rgba(0,0,0,0.12); font-size:0.78rem; line-height:1.45;">
+      <div class="outcome-steps">
         <strong>How Each Setting Evaluated Your Post:</strong>
-        <ul style="padding-left:1.1rem; margin-top:0.25rem;">
+        <ul>
           ${res.pipelineSteps.map(st => `<li><strong>${st.label}:</strong> ${st.detail}</li>`).join('')}
         </ul>
       </div>
@@ -563,7 +578,7 @@ function updateUI(scores, interactions, notes, mathLog) {
   // Active interactions
   const intContainer = document.getElementById('active-interactions');
   intContainer.innerHTML = interactions.length === 0
-    ? `<span style="color:#475569; font-size:0.83rem;">No penalty interactions triggered under this combination.</span>`
+    ? `<span>No penalty interactions triggered under this combination.</span>`
     : interactions.map(txt => `<div class="interaction-badge">${lucideIcon('zap')}<span>${txt}</span></div>`).join('');
 
   // Stakeholder gains/losses
@@ -602,7 +617,7 @@ document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
   });
 });
 
-// Evaluate button click -> recalculates dashboard + flashes green for 1 second
+// Evaluate button click -> recalculates dashboard and shows confirmation for 1 second
 const evalBtn = document.getElementById('evaluate-post-btn');
 let evalBtnTimer = null;
 
@@ -610,7 +625,7 @@ if (evalBtn) {
   evalBtn.addEventListener('click', () => {
     calculateModel();
 
-    // Flash green confirmation state for 1 second
+    // Show the confirmation state for 1 second
     evalBtn.classList.add('btn-evaluated');
     setIconButtonLabel(evalBtn, 'check', 'Evaluated!');
 
