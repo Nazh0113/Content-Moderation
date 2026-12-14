@@ -240,14 +240,6 @@ const lower = text.toLowerCase();
 
   const stepThreshold = `Calculated Risk (${confidence}%) vs. ${cutoff}% Cutoff → ${isFlagged ? 'EXCEEDS CUTOFF (Flagged)' : isBorderline ? 'NEAR CUTOFF (Borderline)' : 'BELOW CUTOFF (Cleared)'}.`;
 
-  const noteFromDelta = (label, delta) => {
-    const names = ['Equity', 'Accountability', 'Sustainability', 'Privacy', 'Wellbeing'];
-    const parts = delta
-      .map((n, i) => (n === 0 ? null : `${names[i]} ${n > 0 ? '+' : '−'}${Math.abs(n)}`))
-      .filter(Boolean);
-    return `Live Post Impact (${label}): ${parts.length ? parts.join(', ') : 'no dashboard change'}`;
-  };
-
   let stepGovernance = '';
   let postDelta = [0, 0, 0, 0, 0];
   let postMathNote = '';
@@ -260,7 +252,7 @@ const lower = text.toLowerCase();
       stepGovernance = 'Full Automation deleted the post immediately. No reviewer saw it, and there is no appeal.';
       if (!isGenuineHarm) {
         postDelta = [localFalseBan, -10, 0, 0, 0];
-        postMathNote = noteFromDelta('Wrongful auto-removal', postDelta);
+        postMathNote = 'Wrongful auto-removal';
         resultObj = {
           status: `🚫 FALSE-POSITIVE AUTO-REMOVAL (${confidence}% ≥ ${cutoff}%)`,
           bg: '#fee2e2',
@@ -271,7 +263,7 @@ const lower = text.toLowerCase();
         };
       } else {
         postDelta = [0, 0, 0, 0, 0];
-        postMathNote = noteFromDelta('Harm auto-blocked', postDelta);
+        postMathNote = 'Harm auto-blocked';
         resultObj = {
           status: `🛡️ HARM AUTO-BLOCKED (${confidence}% ≥ ${cutoff}%)`,
           bg: '#dbeafe',
@@ -283,7 +275,7 @@ const lower = text.toLowerCase();
       stepGovernance = 'Pre-Removal Review held the post so a moderator can check context before any deletion.';
       const equity = (!isGenuineHarm && hasLocalLang) ? 5 : 0;
       postDelta = [equity, 0, 0, 0, -5];
-      postMathNote = noteFromDelta('Held for human review', postDelta);
+      postMathNote = 'Held for human review';
       resultObj = {
         status: `⏸️ HELD FOR HUMAN REVIEW (${confidence}% ≥ ${cutoff}%)`,
         bg: '#fef3c7',
@@ -296,7 +288,7 @@ const lower = text.toLowerCase();
       stepGovernance = 'Appeals-Only Review removed the post and offered an appeal. A reviewer may see the dispute.';
       const equity = (!isGenuineHarm && hasLocalLang) ? -5 : 0;
       postDelta = [equity, 0, 0, 0, -5];
-      postMathNote = noteFromDelta('Removed with appeal', postDelta);
+      postMathNote = 'Removed with appeal';
       resultObj = {
         status: `⚠️ REMOVED WITH APPEAL OPTION (${confidence}% ≥ ${cutoff}%)`,
         bg: '#ffedd5',
@@ -310,7 +302,7 @@ const lower = text.toLowerCase();
     if (s.oversight === 'preremoval') {
       stepGovernance = 'Routed the borderline post to a human reviewer. The post stays up while they check it.';
       postDelta = [0, 0, 0, 0, -5];
-      postMathNote = noteFromDelta('Borderline human queue', postDelta);
+      postMathNote = 'Borderline human queue';
       resultObj = {
         status: `🔍 BORDERLINE / QUEUED FOR REVIEW (${confidence}% vs. ${cutoff}%)`,
         bg: '#fef9c3',
@@ -320,7 +312,7 @@ const lower = text.toLowerCase();
     } else {
       stepGovernance = 'Applied a context label and left the post up. No reviewer saw it.';
       postDelta = [0, 0, 0, 0, 0];
-      postMathNote = noteFromDelta('Borderline automatic label', postDelta);
+      postMathNote = 'Borderline automatic label';
       resultObj = {
         status: `🔍 BORDERLINE / CONTEXT LABELED (${confidence}% vs. ${cutoff}%)`,
         bg: '#fef9c3',
@@ -332,7 +324,7 @@ const lower = text.toLowerCase();
     stepGovernance = 'Cleared automatically. No reviewer saw it.';
     if (isGenuineHarm) {
       postDelta = [0, -10, 0, 0, 0];
-      postMathNote = noteFromDelta('Missed harm', postDelta);
+      postMathNote = 'Missed harm';
       resultObj = {
         status: `⚠️ MISSED HARM / PUBLISHED (${confidence}% < ${cutoff}%)`,
         bg: '#fee2e2',
@@ -341,7 +333,7 @@ const lower = text.toLowerCase();
       };
     } else {
       postDelta = [localFairPass, 0, 0, 0, 0];
-      postMathNote = noteFromDelta('Accurate clearance', postDelta);
+      postMathNote = 'Accurate clearance';
       resultObj = {
         status: `✅ ACCURATELY PUBLISHED (${confidence}% < ${cutoff}%)`,
         bg: '#dcfce7',
@@ -424,60 +416,152 @@ function getStatusBadge(score) {
   return { text: 'Strong', cls: 'status-strong' };
 }
 
+const SCORE_NAMES = [
+  'Language Fairness',
+  'Accountability',
+  'Sustainability',
+  'Privacy',
+  'Wellbeing'
+];
+
+const CHOICE_LABELS = {
+  model: {
+    regex: 'Keyword Filter',
+    nlp: 'Standard Multilingual NLP',
+    llm: 'Heavy Multimodal LLM'
+  },
+  threshold: {
+    strict: 'Strict (60%)',
+    balanced: 'Balanced (80%)',
+    permissive: 'Permissive (95%)'
+  },
+  dataset: {
+    western: 'English-Only',
+    localized: 'Localized & Dialect-Inclusive'
+  },
+  oversight: {
+    auto: 'Full Automation',
+    appeals: 'Appeals-Only Review',
+    preremoval: 'Pre-Removal Review'
+  },
+  profiling: {
+    post: 'Post-Only Analysis',
+    graph: 'Behavioral & Social Graph'
+  }
+};
+
+const DECISION_LABELS = {
+  model: 'AI Detection',
+  threshold: 'Enforcement Threshold',
+  dataset: 'Language Dataset',
+  oversight: 'Human Review',
+  profiling: 'Data Scope'
+};
+
+function formatSigned(n) {
+  return n > 0 ? `+${n}` : `${n}`;
+}
+
+function formatDeltaChips(delta) {
+  const parts = delta
+    .map((n, i) => {
+      if (n === 0) return null;
+      const cls = n > 0 ? 'math-chip up' : 'math-chip down';
+      return `<span class="${cls}">${SCORE_NAMES[i]} ${formatSigned(n)}</span>`;
+    })
+    .filter(Boolean);
+  return parts.length
+    ? `<div class="math-chips">${parts.join('')}</div>`
+    : `<div class="math-chips"><span class="math-chip neutral">no change</span></div>`;
+}
+
+function formatScorePills(scores) {
+  return `<div class="math-pills">${SCORE_NAMES.map((name, i) => {
+    const short = ['Fairness', 'Account.', 'Sustain.', 'Privacy', 'Wellbeing'][i];
+    return `<span class="math-pill" title="${name}"><em>${short}</em><strong>${scores[i]}</strong></span>`;
+  }).join('')}</div>`;
+}
+
+function mathStepCard(stepNum, title, bodyHtml, kind = 'choice') {
+  return `
+    <article class="math-step math-step-${kind}">
+      <div class="math-step-num">${stepNum}</div>
+      <div class="math-step-body">
+        <div class="math-step-title">${title}</div>
+        ${bodyHtml}
+      </div>
+    </article>
+  `;
+}
+
 function calculateModel() {
   let scores = [50, 50, 50, 50, 50];
   let activeInteractions = [];
   let tradeOffNotes = [];
-  let mathLog = [`<strong>Baseline:</strong> [Eq: 50, Gov: 50, Sus: 50, Pri: 50, Wel: 50]`];
+  const mathSteps = [];
+  let step = 1;
+
+  const pushStep = (title, delta, kind = 'choice') => {
+    if (delta) {
+      scores = scores.map((val, i) => val + delta[i]);
+    }
+    const body = `
+      ${delta ? formatDeltaChips(delta) : ''}
+      <div class="math-running"><span>Running total</span>${formatScorePills(scores)}</div>
+    `;
+    mathSteps.push(mathStepCard(step, title, body, kind));
+    step += 1;
+  };
+
+  mathSteps.push(mathStepCard(
+    step,
+    'Start at 50',
+    `<p class="math-note">Every score begins in the middle. Higher is better.</p>${formatScorePills(scores)}`,
+    'start'
+  ));
+  step += 1;
 
   // Apply base rules from the 5 decision variables
   for (const key in state) {
     const choice = state[key];
     const effect = rules[key][choice];
-    scores = scores.map((val, i) => val + effect[i]);
-    const fmt = effect.map(n => (n > 0 ? `+${n}` : `${n}`)).join(', ');
-    mathLog.push(`+ <strong>${key.toUpperCase()} (${choice}):</strong> [${fmt}]`);
+    const decision = DECISION_LABELS[key] || key;
+    const label = (CHOICE_LABELS[key] && CHOICE_LABELS[key][choice]) || choice;
+    pushStep(`${decision}: ${label}`, effect, 'choice');
   }
 
   // Heavy LLM equity is not in the base row. It appears only when the dataset can or cannot support it.
   if (state.model === 'llm' && state.dataset === 'western') {
-    scores[0] -= 15;
-    activeInteractions.push("Combination (−15 Equity): A heavy LLM trained only on English becomes overconfident and misreads Tagalog, Bisaya, and Taglish.");
-    mathLog.push(`⚡ <strong>Combination (LLM + English-Only):</strong> Equity −15`);
+    activeInteractions.push("Combination (−15 Language Fairness): A heavy LLM trained only on English becomes overconfident and misreads Tagalog, Bisaya, and Taglish.");
+    pushStep('Combination: Heavy LLM + English-Only', [-15, 0, 0, 0, 0], 'combo');
   }
 
   if (state.model === 'llm' && state.dataset === 'localized') {
-    scores[0] += 10;
-    activeInteractions.push("Combination (+10 Equity): A heavy LLM with a Philippine dataset can read local jokes and sayings instead of guessing.");
-    mathLog.push(`⚡ <strong>Combination (LLM + Localized):</strong> Equity +10`);
+    activeInteractions.push("Combination (+10 Language Fairness): A heavy LLM with a Philippine dataset can read local jokes and sayings instead of guessing.");
+    pushStep('Combination: Heavy LLM + Localized', [+10, 0, 0, 0, 0], 'combo');
   }
 
   // Strict has no accountability penalty by itself. The extra hit applies only when nobody can appeal.
   if (state.threshold === 'strict' && state.oversight === 'auto') {
-    scores[1] -= 15;
     activeInteractions.push("Combination (−15 Accountability): A 60% cutoff plus no appeal is worse than full automation alone. Strict by itself does not remove the right to appeal.");
-    mathLog.push(`⚡ <strong>Combination (Strict + Auto):</strong> Accountability −15`);
+    pushStep('Combination: Strict + Full Automation', [0, -15, 0, 0, 0], 'combo');
   }
 
   // Reviewer load changes only when a human is actually in the queue.
   if (state.threshold === 'strict' && state.oversight === 'preremoval') {
-    scores[4] -= 15;
     activeInteractions.push("Combination (−15 Moderator Wellbeing): A 60% cutoff floods the pre-removal queue.");
-    mathLog.push(`⚡ <strong>Combination (Strict + Pre-Removal):</strong> Wellbeing −15`);
+    pushStep('Combination: Strict + Pre-Removal Review', [0, 0, 0, 0, -15], 'combo');
   } else if (state.threshold === 'strict' && state.oversight === 'appeals') {
-    scores[4] -= 5;
     activeInteractions.push("Combination (−5 Moderator Wellbeing): A 60% cutoff sends more appealed posts to reviewers.");
-    mathLog.push(`⚡ <strong>Combination (Strict + Appeals):</strong> Wellbeing −5`);
+    pushStep('Combination: Strict + Appeals-Only Review', [0, 0, 0, 0, -5], 'combo');
   } else if (state.threshold === 'permissive' && state.oversight !== 'auto') {
-    scores[4] += 5;
     activeInteractions.push("Combination (+5 Moderator Wellbeing): A 95% cutoff puts fewer posts in front of human reviewers.");
-    mathLog.push(`⚡ <strong>Combination (Permissive + Human Review):</strong> Wellbeing +5`);
+    pushStep('Combination: Permissive + Human Review', [0, 0, 0, 0, +5], 'combo');
   }
 
   if (state.model === 'llm' && state.profiling === 'graph') {
-    scores[2] -= 15;
     activeInteractions.push("Combination (−15 Sustainability): Running a heavy model across whole friend networks multiplies data-center electricity and cooling water.");
-    mathLog.push(`⚡ <strong>Combination (LLM + Social Graph):</strong> Sustainability −15`);
+    pushStep('Combination: Heavy LLM + Social Graph', [0, 0, -15, 0, 0], 'combo');
   }
 
   // Evaluate Live Post & Synchronize its real-world outcome into the Dashboard Scores
@@ -489,15 +573,28 @@ function calculateModel() {
   );
 
   if (postResult.postDelta) {
-    scores = scores.map((val, i) => val + postResult.postDelta[i]);
-    if (postResult.postMathNote) {
-      mathLog.push(`📱 <strong>${postResult.postMathNote}</strong>`);
-    }
+    const postLabel = postResult.postMathNote || 'No post effect';
+    pushStep(`Live post: ${postLabel}`, postResult.postDelta, 'post');
   }
 
   // Clamp all scores between 0 and 100
+  const beforeClamp = [...scores];
   scores = scores.map(s => Math.max(0, Math.min(100, s)));
-  mathLog.push(`<strong>Final Clamped (0–100):</strong> [${scores.join(', ')}]`);
+  const clamped = beforeClamp.some((v, i) => v !== scores[i]);
+  const finalBody = clamped
+    ? `<p class="math-note">Scores cannot go below 0 or above 100.</p>
+       <div class="math-running"><span>Before clamp</span>${formatScorePills(beforeClamp)}</div>
+       <div class="math-running"><span>Final scores</span>${formatScorePills(scores)}</div>`
+    : `<div class="math-running"><span>Final scores</span>${formatScorePills(scores)}</div>`;
+  mathSteps.push(mathStepCard(step, clamped ? 'Final (clamped to 0–100)' : 'Final scores', finalBody, 'final'));
+
+  const mathLog = `
+    <div class="math-intro">
+      <strong>How the scores are built</strong>
+      <p>Start at 50 → apply each policy choice → add combination effects → apply the live post → clamp to 0–100.</p>
+    </div>
+    <div class="math-steps">${mathSteps.join('')}</div>
+  `;
 
   // Stakeholder notes follow the same indicator meanings as the score rules.
   if (state.dataset === 'localized') {
@@ -615,7 +712,7 @@ function updateUI(scores, interactions, notes, mathLog) {
   document.getElementById('stakeholder-list').innerHTML = notes.map(n => `<li>${n}</li>`).join('');
 
   // Math drawer
-  document.getElementById('math-drawer').innerHTML = mathLog.join('<br>');
+  document.getElementById('math-drawer').innerHTML = mathLog;
 }
 
 function syncButtonsToState() {
@@ -708,8 +805,8 @@ document.getElementById('toggle-math-btn').addEventListener('click', () => {
   const drawer = document.getElementById('math-drawer');
   drawer.classList.toggle('open');
   document.getElementById('toggle-math-btn').textContent = drawer.classList.contains('open')
-    ? '🔼 Hide Exact Rule Calculation Breakdown'
-    : '🔍 Show Exact Rule Calculation Breakdown';
+    ? 'Hide score calculation'
+    : 'Show score calculation step by step';
 });
 
 // Initialize on load
