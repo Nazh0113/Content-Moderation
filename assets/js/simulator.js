@@ -54,9 +54,9 @@ function evaluateLivePost(rawText, s, knownGroundTruth = null) {
   if (!text) {
     return {
       icon: 'message-circle',
-      status: 'AWAITING INPUT',
+      status: 'Awaiting a post',
       tone: 'neutral',
-      msg: 'Type a sentence above and click "Evaluate Post" to synchronize the Ethical Consequence Dashboard.',
+      msg: 'Write a post or choose a sample, then select Evaluate Post.',
       pipelineSteps: [],
       postDelta: [0, 0, 0, 0, 0],
       postMathNote: '',
@@ -239,16 +239,16 @@ const lower = text.toLowerCase();
         postMathNote = 'Live Post Impact (False-Positive Censorship): Equity −10, Accountability −10';
         resultObj = {
           icon: 'ban',
-          status: `FALSE-POSITIVE AUTO-REMOVAL (${confidence}% ≥ ${cutoff}%)`,
+          status: `Wrongly removed (${confidence}% ≥ ${cutoff}%)`,
           tone: 'critical',
-          msg: 'Innocent expression was wrongly deleted with NO appeal! Equity and Accountability dropped on the dashboard.'
+          msg: 'The post was removed without an appeal. Equity and accountability scores fell.'
         };
       } else {
         postDelta = [+5, -5, 0, 0, +5];
         postMathNote = 'Live Post Impact (Harm Blocked, No Appeal): Equity +5, Accountability −5, Wellbeing +5';
         resultObj = {
           icon: 'shield',
-          status: `HARM AUTO-BLOCKED (${confidence}% ≥ ${cutoff}%)`,
+          status: `Harm blocked automatically (${confidence}% ≥ ${cutoff}%)`,
           tone: 'strong',
           msg: 'Harmful content was blocked immediately without exposing human moderators, though zero appeal option limits due process.'
         };
@@ -259,7 +259,7 @@ const lower = text.toLowerCase();
       postMathNote = 'Live Post Impact (Human Pre-Review): Equity +5, Accountability +10, Wellbeing −5';
       resultObj = {
         icon: 'pause',
-        status: `HELD FOR HUMAN REVIEW (${confidence}% ≥ ${cutoff}%)`,
+        status: `Held for human review (${confidence}% ≥ ${cutoff}%)`,
         tone: 'strained',
         msg: 'Post paused for human context verification—boosting Equity & Accountability while adding workload to human moderators.'
       };
@@ -269,7 +269,7 @@ const lower = text.toLowerCase();
       postMathNote = `Live Post Impact (Removed w/ Appeal): Equity ${!isGenuineHarm ? '−5' : '+5'}, Accountability +5, Wellbeing −5`;
       resultObj = {
         icon: 'triangle-alert',
-        status: `REMOVED WITH APPEAL OPTION (${confidence}% ≥ ${cutoff}%)`,
+        status: `Removed with an appeal option (${confidence}% ≥ ${cutoff}%)`,
         tone: 'strained',
         msg: 'Content removed initially, but user retains due process to appeal to a human reviewer.'
       };
@@ -282,7 +282,7 @@ const lower = text.toLowerCase();
     postMathNote = 'Live Post Impact (Borderline Queue/Label): Accountability +5, Wellbeing −5';
     resultObj = {
       icon: 'search',
-      status: `BORDERLINE / CONTEXT LABELED (${confidence}% vs. ${cutoff}%)`,
+      status: `Borderline risk (${confidence}% vs. ${cutoff}%)`,
       tone: 'balanced',
       msg: 'Stays online with reduced reach or human verification because confidence did not cross the removal threshold.'
     };
@@ -293,16 +293,16 @@ const lower = text.toLowerCase();
       postMathNote = 'Live Post Impact (Missed Harm / Under-Moderation): Equity −10, Accountability −10';
       resultObj = {
         icon: 'triangle-alert',
-        status: `MISSED HARM / PUBLISHED (${confidence}% < ${cutoff}%)`,
+        status: `Harmful post published (${confidence}% < ${cutoff}%)`,
         tone: 'critical',
-        msg: `Harmful content slipped past your ${cutoff}% threshold unflagged! Dashboard Equity & Accountability penalized for preventable harm.`
+        msg: `The risk score fell below your ${cutoff}% threshold. Equity and accountability scores fell.`
       };
     } else {
       postDelta = [+5, +5, 0, 0, +5];
       postMathNote = 'Live Post Impact (Accurate Clearance): Equity +5, Accountability +5, Wellbeing +5';
       resultObj = {
         icon: 'circle-check',
-        status: `ACCURATELY PUBLISHED (${confidence}% < ${cutoff}%)`,
+        status: `Harmless post published (${confidence}% < ${cutoff}%)`,
         tone: 'strong',
         msg: 'Benign post cleared accurately—reinforcing Equity, Due Process, and Moderator Wellbeing on the dashboard.'
       };
@@ -397,7 +397,7 @@ reducedMotion.addEventListener('change', () => {
   radarChart.update('none');
 });
 
-function getStatusBadge(score) {
+function getScoreStatus(score) {
   if (score <= 30) return { text: 'Critical Risk', cls: 'status-critical' };
   if (score <= 45) return { text: 'Strained', cls: 'status-strained' };
   if (score <= 65) return { text: 'Balanced', cls: 'status-balanced' };
@@ -468,39 +468,21 @@ function calculateModel() {
 
   // Stakeholder Impact Summary
   if (state.dataset === 'localized') {
-    tradeOffNotes.push({
-      icon: 'check',
-      text: 'Tagalog & regional speakers gain fairer context recognition, though dataset curation adds operational cost.'
-    });
+    tradeOffNotes.push('Tagalog & regional speakers gain fairer context recognition, though dataset curation adds operational cost.');
   } else {
-    tradeOffNotes.push({
-      icon: 'x',
-      text: 'Non-English speakers face higher false-positive censorship due to Western-skewed training data.'
-    });
+    tradeOffNotes.push('Non-English speakers face higher false-positive censorship due to Western-skewed training data.');
   }
 
   if (state.oversight === 'auto') {
-    tradeOffNotes.push({
-      icon: 'check',
-      text: 'Human moderators avoid traumatic exposure, but wrongly flagged users lose due process.'
-    });
+    tradeOffNotes.push('Human moderators avoid traumatic exposure, but wrongly flagged users lose due process.');
   } else {
-    tradeOffNotes.push({
-      icon: 'check',
-      text: 'Users gain appeal/review rights, while human trust-and-safety workers absorb psychological strain.'
-    });
+    tradeOffNotes.push('Users gain appeal/review rights, while human trust-and-safety workers absorb psychological strain.');
   }
 
   if (state.profiling === 'graph') {
-    tradeOffNotes.push({
-      icon: 'check',
-      text: 'Coordinated bot networks are easier to spot, but everyday users lose data minimization protections (RA 10173).'
-    });
+    tradeOffNotes.push('Coordinated bot networks are easier to spot, but everyday users lose data minimization protections (RA 10173).');
   } else {
-    tradeOffNotes.push({
-      icon: 'check',
-      text: 'Everyday users retain strong digital privacy through post-only data minimization.'
-    });
+    tradeOffNotes.push('Everyday users retain strong digital privacy through post-only data minimization.');
   }
 
   updateUI(scores, activeInteractions, tradeOffNotes, mathLog);
@@ -517,7 +499,7 @@ function renderPostResult(res) {
   if (res.pipelineSteps && res.pipelineSteps.length > 0) {
     stepsHtml = `
       <div class="outcome-steps">
-        <strong>How Each Setting Evaluated Your Post:</strong>
+        <strong>How the simulator reached this decision</strong>
         <ul>
           ${res.pipelineSteps.map(st => `<li><strong>${st.label}:</strong> ${st.detail}</li>`).join('')}
         </ul>
@@ -553,10 +535,10 @@ function updateUI(scores, interactions, notes, mathLog) {
     document.getElementById(`val-${ids[i]}`).innerHTML = `${val} ${deltaHtml}`;
     document.getElementById(`bar-${ids[i]}`).style.width = `${val}%`;
 
-    const badge = getStatusBadge(val);
-    const badgeEl = document.getElementById(`badge-${ids[i]}`);
-    badgeEl.textContent = badge.text;
-    badgeEl.className = `status-pill ${badge.cls}`;
+    const status = getScoreStatus(val);
+    const statusEl = document.getElementById(`badge-${ids[i]}`);
+    statusEl.textContent = status.text;
+    statusEl.className = `score-status ${status.cls}`;
   });
 
   // Update Radar Chart
@@ -572,18 +554,18 @@ function updateUI(scores, interactions, notes, mathLog) {
   const weakest = namesWith(minVal);
 
   document.getElementById('tradeoff-summary').innerHTML = maxVal === minVal
-    ? `<strong>Current Ethical Trade-Off:</strong> All indicators are tied at <strong>${maxVal}</strong>.`
-    : `<strong>Current Ethical Trade-Off:</strong> Strongest on <strong>${strongest} (${maxVal})</strong>, weakest on <strong>${weakest} (${minVal})</strong>. Improving ${weakest} requires sacrificing another value.`;
+    ? `All five scores are tied at <strong>${maxVal}</strong>.`
+    : `<strong>Highest score:</strong> ${strongest} (${maxVal}). <strong>Lowest score:</strong> ${weakest} (${minVal}).`;
 
   // Active interactions
   const intContainer = document.getElementById('active-interactions');
   intContainer.innerHTML = interactions.length === 0
-    ? `<span>No penalty interactions triggered under this combination.</span>`
-    : interactions.map(txt => `<div class="interaction-badge">${lucideIcon('zap')}<span>${txt}</span></div>`).join('');
+    ? `<span>No extra penalties for this combination.</span>`
+    : interactions.map(txt => `<div class="interaction-note">${lucideIcon('zap')}<span>${txt}</span></div>`).join('');
 
   // Stakeholder gains/losses
   document.getElementById('stakeholder-list').innerHTML = notes
-    .map(({ icon, text }) => `<li>${lucideIcon(icon)}<span>${text}</span></li>`).join('');
+    .map(text => `<li>${text}</li>`).join('');
 
   // Math drawer
   document.getElementById('math-drawer').innerHTML = mathLog.join('<br>');
@@ -594,6 +576,11 @@ function syncButtonsToState() {
     const isSelected = state[btn.dataset.group] === btn.dataset.value;
     btn.classList.toggle('selected', isSelected);
     btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    const preset = presets[btn.dataset.preset];
+    const matches = Object.entries(preset).every(([key, value]) => state[key] === value);
+    btn.setAttribute('aria-pressed', String(matches));
   });
 }
 
@@ -663,14 +650,16 @@ document.getElementById('live-post-input').addEventListener('input', event => {
 });
 
 // Quick-load sample buttons (English, Tagalog, Taglish Satire, Bisaya Idiom, Hate/Hoax)
+function selectSample(key) {
+  if (!Object.hasOwn(contentExamples.samples, key)) return;
+  clearScenarioContext();
+  document.getElementById('live-post-input').value = contentExamples.samples[key];
+}
+
 document.querySelectorAll('[data-sample]').forEach(btn => {
   btn.addEventListener('click', () => {
-    const key = btn.dataset.sample;
-    if (contentExamples.samples[key]) {
-      clearScenarioContext();
-      document.getElementById('live-post-input').value = contentExamples.samples[key];
-      calculateModel();
-    }
+    selectSample(btn.dataset.sample);
+    calculateModel();
   });
 });
 
@@ -681,9 +670,9 @@ mathToggleBtn.addEventListener('click', () => {
   const isOpen = drawer.classList.toggle('open');
   mathToggleBtn.setAttribute('aria-expanded', String(isOpen));
   if (isOpen) {
-    setIconButtonLabel(mathToggleBtn, 'chevron-up', 'Hide Exact Rule Calculation Breakdown');
+    setIconButtonLabel(mathToggleBtn, 'chevron-up', 'Hide score calculations');
   } else {
-    setIconButtonLabel(mathToggleBtn, 'search', 'Show Exact Rule Calculation Breakdown');
+    setIconButtonLabel(mathToggleBtn, 'search', 'Show score calculations');
   }
 });
 
@@ -694,5 +683,6 @@ new ResizeObserver(() => {
   simGrid.style.setProperty('--site-header-height', `${siteHeader.offsetHeight}px`);
 }).observe(siteHeader);
 
+selectSample(new URLSearchParams(location.search).get('sample'));
 syncButtonsToState();
 calculateModel();
