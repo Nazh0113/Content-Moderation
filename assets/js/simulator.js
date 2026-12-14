@@ -310,11 +310,11 @@ const lower = text.toLowerCase();
   }
 
   resultObj.pipelineSteps = [
-    { label: '1. AI Detection', detail: stepModel },
-    { label: '2. Dataset Scope', detail: stepDataset },
-    { label: '3. Data Profiling', detail: stepProfiling },
-    { label: '4. Threshold Gate', detail: stepThreshold },
-    { label: '5. Governance Action', detail: stepGovernance }
+    { label: 'AI Detection', detail: stepModel },
+    { label: 'Dataset Scope', detail: stepDataset },
+    { label: 'Data Profiling', detail: stepProfiling },
+    { label: 'Threshold Gate', detail: stepThreshold },
+    { label: 'Governance Action', detail: stepGovernance }
   ];
   resultObj.postDelta = postDelta;
   resultObj.postMathNote = postMathNote;
@@ -500,9 +500,9 @@ function renderPostResult(res) {
     stepsHtml = `
       <div class="outcome-steps">
         <strong>How the simulator reached this decision</strong>
-        <ul>
+        <ol>
           ${res.pipelineSteps.map(st => `<li><strong>${st.label}:</strong> ${st.detail}</li>`).join('')}
-        </ul>
+        </ol>
       </div>
     `;
   }
