@@ -95,9 +95,22 @@
       <p style="font-size:0.86rem; color:var(--muted);">Keyword Filter privacy is +5 because it processes the words only. The heavy model is −10 because it also processes images and audio. Strict has no accountability bonus in this table; its benefit shows up when a harmful post is caught instead of published. Permissive raises Language Fairness because fewer local-language jokes are banned, and lowers accountability because more real harm stays up.</p>
     </section>
 
-    <!-- Section 2: How the Live Post Tester Works -->
+    <!-- Section 2: Policy Archetypes -->
     <section class="card">
-      <h2>2. How the Live Post Tester Checks a Sentence</h2>
+      <h2>2. Policy Archetypes</h2>
+      <p>Each button sets all five decisions at once. You can still change any option afterward.</p>
+      <ul style="padding-left:1.5rem; line-height:1.6;">
+        <li><strong>Balanced</strong>: A middle starting point with appeals and post-only analysis.</li>
+        <li><strong>Full Automation</strong>: Strict auto-takedowns, English-only data, and social-graph scanning.</li>
+        <li><strong>Human-Centered</strong>: Localized data and human review before deletion.</li>
+        <li><strong>Privacy-First</strong>: Low-energy keyword matching, localized data, and post-only analysis.</li>
+        <li><strong>Safety-First</strong>: Strict auto-takedowns with localized data, but no social-graph scanning.</li>
+      </ul>
+    </section>
+
+    <!-- Section 3: How the Live Post Tester Works -->
+    <section class="card">
+      <h2>3. How the Live Post Tester Checks a Sentence</h2>
       <p>When you type or load a post in the simulator, the system checks it in four steps. The post's result is then added on top of the scores from your five choices. Random posts from the dice button skip the first guess and use the saved <em>actuallyHarmful</em> value instead.</p>
       <ol style="padding-left:1.5rem; line-height:1.6;">
         <li><strong>Decides Whether the Post Was Really Harmful:</strong> The simulator treats a post as harmful if it has a hoax or scam phrase, or a violent or insulting word with no joke or figure of speech cue. This answer is fixed before the danger score, so a localized dataset cannot reclassify a real threat as safe.</li>
@@ -150,9 +163,9 @@
       </ol>
     </section>
 
-    <!-- Section 3: Extra Side Effects -->
+    <!-- Section 4: Extra Side Effects -->
     <section class="card">
-      <h2>3. Extra Effects When Two Settings Combine</h2>
+      <h2>4. Extra Effects When Two Settings Combine</h2>
       <p>These are applied on top of the table. Each one is a combination, so it is not also hidden inside both base rows.</p>
       <ul style="padding-left:1.5rem; line-height:1.6;">
         <li><strong>Heavy Multimodal LLM + English-Only (→ −15 Language Fairness):</strong> The heavy model's Language Fairness score starts at 0. With English-only data it becomes overconfident and misreads Tagalog, Bisaya, and Taglish.</li>
@@ -164,9 +177,9 @@
       </ul>
     </section>
 
-    <!-- Section 4: Course Concepts in Plain Words -->
+    <!-- Section 5: Course Concepts in Plain Words -->
     <section class="card">
-      <h2>4. How This Connects to IS 201 Course Lessons</h2>
+      <h2>5. How This Connects to IS 201 Course Lessons</h2>
       <ul style="padding-left:1.5rem; line-height:1.6;">
         <li><strong>Results vs. User Rights (Ethical Frameworks):</strong> Shows the tug-of-war between blocking harm quickly (<em>Consequentialism</em>) and protecting users' right to free speech, privacy, and fair appeals (<em>Rights-Based Ethics</em>).</li>
         <li><strong>Philippine Data Privacy Act — RA 10173 (Digital Rights):</strong> Rewards Post-Only Analysis (<em>Data Minimization</em>) and penalizes snooping on users' personal history and friend lists.</li>
