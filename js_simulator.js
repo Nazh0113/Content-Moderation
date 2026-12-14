@@ -10,8 +10,8 @@ const presets = {
 
 let state = { ...presets.default };
 
-// Base score effects: [Equity, Accountability, Sustainability, Privacy, Wellbeing]
-// Equity = false bans of Tagalog, Bisaya, and Taglish.
+// Base score effects: [Language Fairness, Accountability, Sustainability, Privacy, Wellbeing]
+// Language Fairness = false bans of Tagalog, Bisaya, and Taglish (dashboard: Fairness for Local Languages).
 // Accountability = appeals, explainability, and catching real harm.
 // Sustainability = data-center electricity and water only.
 // Privacy = how much user data is processed.
@@ -375,7 +375,7 @@ const ctx = document.getElementById('ethicsRadarChart').getContext('2d');
 const radarChart = new Chart(ctx, {
   type: 'radar',
   data: {
-    labels: ['Equity', 'Accountability', 'Sustainability', 'Privacy', 'Wellbeing'],
+    labels: ['Language Fairness', 'Accountability', 'Sustainability', 'Privacy', 'Wellbeing'],
     datasets: [
       {
         label: 'Current Policy + Live Post',
@@ -534,7 +534,7 @@ function calculateModel() {
     pushStep(`${decision}: ${label}`, effect, 'choice');
   }
 
-  // Heavy LLM equity is not in the base row. It appears only when the dataset can or cannot support it.
+  // Heavy LLM Language Fairness is not in the base row. It appears only when the dataset can or cannot support it.
   if (state.model === 'llm' && state.dataset === 'western') {
     activeInteractions.push("Combination (−15 Language Fairness): A heavy LLM trained only on English becomes overconfident and misreads Tagalog, Bisaya, and Taglish.");
     pushStep('Combination: Heavy LLM + English-Only', [-15, 0, 0, 0, 0], 'combo');

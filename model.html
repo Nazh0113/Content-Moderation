@@ -24,25 +24,25 @@
       <p>
         Every result starts at a neutral midpoint of <strong>50</strong> (on a scale from <strong>0 to 100</strong>). 
         Each choice you make adds or subtracts points across five real-world areas: 
-        <strong>Equity</strong>, <strong>Accountability</strong>, <strong>Sustainability</strong>, <strong>Privacy</strong>, and <strong>Wellbeing</strong>.
+        <strong>Language Fairness</strong> (Fairness for Local Languages), <strong>Accountability</strong>, <strong>Sustainability</strong>, <strong>Privacy</strong>, and <strong>Wellbeing</strong>.
       </p>
       <p style="font-size:0.86rem; color:var(--muted);">
         <em>Note: These point weights are educational estimates designed to show real-world ethical trade-offs—not exact industry measurements.</em>
       </p>
       <ul style="padding-left:1.5rem; line-height:1.6;">
-        <li><strong>Equity</strong> means false bans of Tagalog, Bisaya, and Taglish. It does not rise when any harmful post is blocked, and it does not fall when harm is missed.</li>
+        <li><strong>Language Fairness</strong> (shown on the dashboard as Fairness for Local Languages) means false bans of Tagalog, Bisaya, and Taglish. It does not rise when any harmful post is blocked, and it does not fall when harm is missed.</li>
         <li><strong>Accountability</strong> means a visible rule, a real appeal, and whether the platform still catches harm.</li>
         <li><strong>Sustainability</strong> means data-center electricity and cooling water. Annotator pay and reviewer shifts do not change it.</li>
         <li><strong>Privacy</strong> means how much user data the system processes. A cutoff does not change what was collected.</li>
         <li><strong>Wellbeing</strong> means human reviewers seeing disturbing posts. It moves only when a person is in the queue.</li>
       </ul>
-      <p style="font-size:0.86rem; color:var(--muted);">Standard Multilingual NLP and Balanced (80%) are the zero rows. Choosing them adds nothing. The heavy model's language-fairness effect is not in this table; it appears only in the combinations below.</p>
+      <p style="font-size:0.86rem; color:var(--muted);">Standard Multilingual NLP and Balanced (80%) are the zero rows. Choosing them adds nothing. The heavy model's Language Fairness effect is not in this table; it appears only in the combinations below.</p>
 
       <table>
         <thead>
           <tr>
             <th>Your Choice &amp; Options</th>
-            <th>Equity</th>
+            <th>Language Fairness</th>
             <th>Accountability</th>
             <th>Sustainability</th>
             <th>Privacy</th>
@@ -92,7 +92,7 @@
           </tr>
         </tbody>
       </table>
-      <p style="font-size:0.86rem; color:var(--muted);">Keyword Filter privacy is +5 because it processes the words only. The heavy model is −10 because it also processes images and audio. Strict has no accountability bonus in this table; its benefit shows up when a harmful post is caught instead of published. Permissive raises equity because fewer local-language jokes are banned, and lowers accountability because more real harm stays up.</p>
+      <p style="font-size:0.86rem; color:var(--muted);">Keyword Filter privacy is +5 because it processes the words only. The heavy model is −10 because it also processes images and audio. Strict has no accountability bonus in this table; its benefit shows up when a harmful post is caught instead of published. Permissive raises Language Fairness because fewer local-language jokes are banned, and lowers accountability because more real harm stays up.</p>
     </section>
 
     <!-- Section 2: How the Live Post Tester Works -->
@@ -127,7 +127,7 @@
         <li><strong>Updates Your Dashboard Scores:</strong>
           <table>
             <thead>
-              <tr><th>What happened to the post</th><th>Equity</th><th>Accountability</th><th>Wellbeing</th></tr>
+              <tr><th>What happened to the post</th><th>Language Fairness</th><th>Accountability</th><th>Wellbeing</th></tr>
             </thead>
             <tbody>
               <tr><td>Auto-removed, harmless, and written in Tagalog, Taglish, or Bisaya</td><td>−10</td><td>−10</td><td>0</td></tr>
@@ -145,7 +145,7 @@
               <tr><td>Cleared, harmless, English only</td><td>0</td><td>0</td><td>0</td></tr>
             </tbody>
           </table>
-          A post never changes Sustainability or Privacy. A wrongful removal does not raise Accountability: the appeal right is already in the policy row. Blocking harm does not raise Equity. Missing harm does not lower Equity. Wellbeing changes only when a reviewer sees the post.
+          A post never changes Sustainability or Privacy. A wrongful removal does not raise Accountability: the appeal right is already in the policy row. Blocking harm does not raise Language Fairness. Missing harm does not lower Language Fairness. Wellbeing changes only when a reviewer sees the post.
         </li>
       </ol>
     </section>
@@ -155,8 +155,8 @@
       <h2>3. Extra Effects When Two Settings Combine</h2>
       <p>These are applied on top of the table. Each one is a combination, so it is not also hidden inside both base rows.</p>
       <ul style="padding-left:1.5rem; line-height:1.6;">
-        <li><strong>Heavy Multimodal LLM + English-Only (→ −15 Equity):</strong> The heavy model's language-fairness score starts at 0. With English-only data it becomes overconfident and misreads Tagalog, Bisaya, and Taglish.</li>
-        <li><strong>Heavy Multimodal LLM + Localized &amp; Dialect-Inclusive (→ +10 Equity):</strong> The same model raises language fairness only when the dataset can actually represent Philippine languages.</li>
+        <li><strong>Heavy Multimodal LLM + English-Only (→ −15 Language Fairness):</strong> The heavy model's Language Fairness score starts at 0. With English-only data it becomes overconfident and misreads Tagalog, Bisaya, and Taglish.</li>
+        <li><strong>Heavy Multimodal LLM + Localized &amp; Dialect-Inclusive (→ +10 Language Fairness):</strong> The same model raises Language Fairness only when the dataset can actually represent Philippine languages.</li>
         <li><strong>Strict (60%) + Full Automation (→ −15 Accountability):</strong> Full Automation is already −15 because there is no appeal. Strict adds another −15 only in this pair. Strict alone does not take appeals away.</li>
         <li><strong>Strict (60%) + Pre-Removal Review (→ −15 Wellbeing):</strong> The low cutoff floods the human queue. Strict + Appeals is a smaller version of the same queue, −5 Wellbeing. Strict + Full Automation does not change wellbeing, because no reviewer sees the posts.</li>
         <li><strong>Permissive (95%) + Appeals or Pre-Removal Review (→ +5 Wellbeing):</strong> Fewer posts reach reviewers. Permissive + Full Automation does not grant this bonus.</li>
