@@ -25,7 +25,7 @@
       <button class="preset-btn" data-preset="default">Balanced</button>
       <button class="preset-btn" data-preset="bigtech">Full Automation</button>
       <button class="preset-btn" data-preset="rights">Human-Centered</button>
-      <button class="preset-btn" data-preset="eco">Privacy-First</button>
+      <button class="preset-btn" data-preset="eco" title="Keyword text only, post-only analysis, no social graph">Privacy-First</button>
 
     </div>
 
@@ -49,7 +49,7 @@
             </button>
             <button class="opt-btn" data-group="model" data-value="llm">
               <strong>Heavy Multimodal LLM</strong>
-              <span>Understands tone, sarcasm, and context.</span>
+              <span>Reads tone and images. High energy. Fairer only with a localized dataset.</span>
             </button>
           </div>
         </div>
@@ -64,11 +64,11 @@
             </button>
             <button class="opt-btn selected" data-group="threshold" data-value="balanced">
               <strong>Balanced (80%)</strong>
-              <span>Moderate trade-off between safety and free expression.</span>
+              <span>Reference cutoff. It adds no points by itself.</span>
             </button>
             <button class="opt-btn" data-group="threshold" data-value="permissive">
               <strong>Permissive (95%)</strong>
-              <span>Protects free expression and reduces review workload</span>
+              <span>Fewer false bans of local speech. More real harm stays online.</span>
             </button>
           </div>
         </div>
@@ -83,7 +83,7 @@
             </button>
             <button class="opt-btn" data-group="dataset" data-value="localized">
               <strong>Localized &amp; Dialect-Inclusive</strong>
-              <span> culturally accurate across Philippine languages, &amp;reduces false flags on marginalized dialects.</span>
+              <span>Fewer false bans of Tagalog, Taglish, and Bisaya. Clear threats in those languages still count.</span>
             </button>
           </div>
         </div>
@@ -160,7 +160,7 @@
       <!-- RIGHT COLUMN: 5 CONSEQUENCE INDICATORS + RADAR CHART -->
       <section class="card">
         <h2>2. Ethical Consequence Dashboard</h2>
-        <p class="decision-desc">Every score starts at <strong>50</strong> (the dashed line). Higher numbers are better—notice how raising one score often lowers another.</p>
+        <p class="decision-desc">Every score starts at <strong>50</strong> (the dashed line). Higher numbers are better. A choice moves a bar only for the reason named on that bar.</p>
 
         <div style="max-width: 340px; margin: 0.5rem auto 1rem auto;">
           <canvas id="ethicsRadarChart"></canvas>

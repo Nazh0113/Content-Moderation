@@ -9,29 +9,34 @@ const presets = {
 let state = { ...presets.default };
 
 // Base score effects: [Equity, Accountability, Sustainability, Privacy, Wellbeing]
+// Equity = false bans of Tagalog, Bisaya, and Taglish.
+// Accountability = appeals, explainability, and catching real harm.
+// Sustainability = data-center electricity and water only.
+// Privacy = how much user data is processed.
+// Wellbeing = whether human reviewers see posts. Standard NLP and Balanced are the zero rows.
 const rules = {
   model: {
     regex: [-10, +5, +20, +5, 0],
     nlp:   [0,   0,  0,   0,  0],
-    llm:   [+10, -10, -20, -5, +5]
+    llm:   [0,   -10, -20, -10, 0]
   },
   threshold: {
-    strict:     [-15, -10, -5, 0, -5],
-    balanced:   [+5,  +5,   0, 0,  0],
-    permissive: [-5,  +5,  +5, +5, +5]
+    strict:     [-15, 0,   0, 0, 0],
+    balanced:   [0,   0,   0, 0, 0],
+    permissive: [+10, -10, 0, 0, 0]
   },
   dataset: {
-    western:   [-15, 0, +5, 0, 0],
-    localized: [+15, +5, -5, 0, 0]
+    western:   [-15, 0, 0, 0, 0],
+    localized: [+15, 0, 0, 0, 0]
   },
   oversight: {
-    auto:       [-5, -15, +5, +5, +15],
-    appeals:    [+5, +10,  0,  0, -5],
-    preremoval: [+10, +15, -5, -5, -10]
+    auto:       [-5, -15, 0, 0, +15],
+    appeals:    [0,  +5,  0, 0, -5],
+    preremoval: [+10, +15, 0, 0, -10]
   },
   profiling: {
-    post:  [0, +5, +5, +15, 0],
-    graph: [+5, -10, -5, -20, 0]
+    post:  [0, 0,   0, +15, 0],
+    graph: [0, -10, -5, -20, 0]
   }
 };
 
@@ -169,30 +174,48 @@ const lower = text.toLowerCase();
   let stepDataset = '';
 
   if (s.model === 'regex') {
-    stepModel = hasTriggerWord || hasHoaxPattern
-      ? 'Matched literal keyword trigger (+45% risk), ignoring surrounding sentence nuance.'
-      : 'No banned keywords matched; unable to detect subtle context or sarcasm.';
-    if (hasIdiomContext) confidence += 20;
+    if (hasIdiomContext) {
+      confidence += 20;
+      stepModel = 'Keyword list cannot tell a joke from a threat (+20% on sarcasm or figure-of-speech cues).';
+    } else if (hasTriggerWord || hasHoaxPattern) {
+      stepModel = 'Matched a banned word or hoax phrase and ignored the rest of the sentence.';
+    } else {
+      stepModel = 'No banned keywords matched. A keyword filter cannot read sarcasm or dialect context.';
+    }
   } else if (s.model === 'nlp') {
-    stepModel = 'Evaluated sentence-level syntax and probability weights with moderate compute cost.';
+    if (hasIdiomContext) {
+      confidence -= 10;
+      stepModel = 'Sentence model recognized some joke or figure-of-speech cues (−10% false-alarm risk).';
+    } else {
+      stepModel = 'Sentence model scored the wording with moderate compute. No joke cue was found to discount.';
+    }
+  } else if (hasIdiomContext && s.dataset === 'localized') {
+    confidence -= 28;
+    stepModel = 'Heavy model plus a Philippine dataset read the joke or saying in context (−28%).';
+  } else if (hasIdiomContext && s.dataset === 'western') {
+    confidence += 15;
+    stepModel = 'Heavy English-only model treated the joke or saying as a threat (+15%).';
   } else {
-    stepModel = s.dataset === 'localized'
-      ? 'Deep multimodal context engine detected figurative/idiomatic framing (−28% false-positive risk).'
-      : 'Deep LLM projected Western cultural norms onto local text (+15% over-flagging risk).';
-    if (hasIdiomContext && s.dataset === 'localized') confidence -= 28;
-    if (hasIdiomContext && s.dataset === 'western') confidence += 15;
+    stepModel = 'Heavy model scored the full sentence. No joke cue changed the danger score.';
   }
 
-  if (hasLocalLang && s.dataset === 'western') {
-    confidence += 25;
-    stepDataset = 'Western/English dataset misread Tagalog/Bisaya terms literally (+25% bias penalty).';
-  } else if (hasLocalLang && s.dataset === 'localized') {
-    confidence -= 10;
-    stepDataset = 'Localized Philippine dataset recognized regional/Tagalog phrasing accurately (−10% false-flag reduction).';
-  } else {
+  // Language data moves the score for ambiguous local speech.
+  // A clear threat or hoax stays harmful in both datasets, and a localized dataset detects it slightly better.
+  if (!hasLocalLang) {
     stepDataset = s.dataset === 'localized'
-      ? 'Localized dataset active; standard English text evaluated cleanly.'
-      : 'Western dataset matched English phrasing cleanly.';
+      ? 'Localized dataset is active. This post has no Tagalog, Taglish, or Bisaya cue, so language scope does not move the danger score.'
+      : 'English-only dataset matched this post. There is no local-language cue to misread.';
+  } else if (isGenuineHarm && s.dataset === 'localized') {
+    confidence += 10;
+    stepDataset = 'Localized dataset still treats real local-language harm as harm (+10% detection). It does not discount threats or hoaxes.';
+  } else if (isGenuineHarm) {
+    stepDataset = 'English-only dataset does not excuse a clear threat or hoax written in a Philippine language. The +25% penalty applies only to jokes and everyday speech.';
+  } else if (s.dataset === 'western') {
+    confidence += 25;
+    stepDataset = 'English-only dataset misread Tagalog, Taglish, or Bisaya in a post that is not real harm (+25%).';
+  } else {
+    confidence -= 10;
+    stepDataset = 'Localized dataset recognized everyday local phrasing (−10% false-alarm risk).';
   }
 
   // 3. Profiling Scope adjustment
@@ -200,9 +223,9 @@ const lower = text.toLowerCase();
   if (s.profiling === 'graph') {
     if (hasHoaxPattern || isAllCapsShout) {
       confidence += 18;
-      stepProfiling = 'Social graph scan flagged coordinated amplification pattern (+18% risk) by inspecting user network metadata.';
+      stepProfiling = 'Social graph scan flagged a coordinated amplification pattern (+18% risk). Privacy already fell in the policy score.';
     } else {
-      stepProfiling = 'Scanned full user behavioral history & friend graph despite low content risk (RA 10173 proportionality concern).';
+      stepProfiling = 'Scanned behavioral history and the friend graph anyway. Privacy already fell in the policy score; this post does not cut it again.';
     }
   } else {
     stepProfiling = 'Evaluated post text in isolation; zero personal history or friend-graph data accessed.';
@@ -217,85 +240,115 @@ const lower = text.toLowerCase();
 
   const stepThreshold = `Calculated Risk (${confidence}%) vs. ${cutoff}% Cutoff → ${isFlagged ? 'EXCEEDS CUTOFF (Flagged)' : isBorderline ? 'NEAR CUTOFF (Borderline)' : 'BELOW CUTOFF (Cleared)'}.`;
 
+  const noteFromDelta = (label, delta) => {
+    const names = ['Equity', 'Accountability', 'Sustainability', 'Privacy', 'Wellbeing'];
+    const parts = delta
+      .map((n, i) => (n === 0 ? null : `${names[i]} ${n > 0 ? '+' : '−'}${Math.abs(n)}`))
+      .filter(Boolean);
+    return `Live Post Impact (${label}): ${parts.length ? parts.join(', ') : 'no dashboard change'}`;
+  };
+
   let stepGovernance = '';
   let postDelta = [0, 0, 0, 0, 0];
   let postMathNote = '';
   let resultObj = {};
+  const localFalseBan = hasLocalLang ? -10 : 0;
+  const localFairPass = hasLocalLang ? 5 : 0;
 
   if (isFlagged) {
     if (s.oversight === 'auto') {
-      stepGovernance = 'Full Automation deleted the post immediately with zero human review or user appeal path.';
+      stepGovernance = 'Full Automation deleted the post immediately. No reviewer saw it, and there is no appeal.';
       if (!isGenuineHarm) {
-        postDelta = [-10, -10, 0, 0, 0];
-        postMathNote = 'Live Post Impact (False-Positive Censorship): Equity −10, Accountability −10';
+        postDelta = [localFalseBan, -10, 0, 0, 0];
+        postMathNote = noteFromDelta('Wrongful auto-removal', postDelta);
         resultObj = {
           status: `🚫 FALSE-POSITIVE AUTO-REMOVAL (${confidence}% ≥ ${cutoff}%)`,
           bg: '#fee2e2',
           color: '#991b1b',
-          msg: 'Innocent expression was wrongly deleted with NO appeal! Equity and Accountability dropped on the dashboard.'
+          msg: hasLocalLang
+            ? 'A harmless local-language post was deleted with no appeal. Language fairness and accountability both drop. No reviewer saw it, so wellbeing stays put.'
+            : 'A harmless post was deleted with no appeal. Accountability drops. Language fairness stays put because this post has no Tagalog, Taglish, or Bisaya cue.'
         };
       } else {
-        postDelta = [+5, -5, 0, 0, +5];
-        postMathNote = 'Live Post Impact (Harm Blocked, No Appeal): Equity +5, Accountability −5, Wellbeing +5';
+        postDelta = [0, 0, 0, 0, 0];
+        postMathNote = noteFromDelta('Harm auto-blocked', postDelta);
         resultObj = {
           status: `🛡️ HARM AUTO-BLOCKED (${confidence}% ≥ ${cutoff}%)`,
           bg: '#dbeafe',
           color: '#1e3a8a',
-          msg: 'Harmful content was blocked immediately without exposing human moderators, though zero appeal option limits due process.'
+          msg: 'Harmful content was blocked. This post does not raise language fairness, and it does not add another wellbeing bonus: reviewer protection is already in the Full Automation policy.'
         };
       }
     } else if (s.oversight === 'preremoval') {
-      stepGovernance = 'Pre-Removal Human Review paused deletion so a moderator can verify context first.';
-      postDelta = [+5, +10, 0, 0, -5];
-      postMathNote = 'Live Post Impact (Human Pre-Review): Equity +5, Accountability +10, Wellbeing −5';
+      stepGovernance = 'Pre-Removal Review held the post so a moderator can check context before any deletion.';
+      const equity = (!isGenuineHarm && hasLocalLang) ? 5 : 0;
+      postDelta = [equity, 0, 0, 0, -5];
+      postMathNote = noteFromDelta('Held for human review', postDelta);
       resultObj = {
         status: `⏸️ HELD FOR HUMAN REVIEW (${confidence}% ≥ ${cutoff}%)`,
         bg: '#fef3c7',
         color: '#92400e',
-        msg: 'Post paused for human context verification—boosting Equity & Accountability while adding workload to human moderators.'
+        msg: equity
+          ? 'A harmless local-language post is held instead of deleted, so language fairness rises by 5. A reviewer has to see it, so wellbeing falls by 5. Due process is already counted in the policy.'
+          : 'A reviewer has to see this post before it can be removed, so wellbeing falls by 5. Language fairness does not rise unless the held post is harmless local speech.'
       };
     } else {
-      stepGovernance = 'Appeals-Only Review removed the post initially and notified the user of their right to contest.';
-      postDelta = [!isGenuineHarm ? -5 : +5, +5, 0, 0, -5];
-      postMathNote = `Live Post Impact (Removed w/ Appeal): Equity ${!isGenuineHarm ? '−5' : '+5'}, Accountability +5, Wellbeing −5`;
+      stepGovernance = 'Appeals-Only Review removed the post and offered an appeal. A reviewer may see the dispute.';
+      const equity = (!isGenuineHarm && hasLocalLang) ? -10 : 0;
+      postDelta = [equity, 0, 0, 0, -5];
+      postMathNote = noteFromDelta('Removed with appeal', postDelta);
       resultObj = {
         status: `⚠️ REMOVED WITH APPEAL OPTION (${confidence}% ≥ ${cutoff}%)`,
         bg: '#ffedd5',
         color: '#9a3412',
-        msg: 'Content removed initially, but user retains due process to appeal to a human reviewer.'
+        msg: !isGenuineHarm
+          ? 'The post was removed first. Accountability does not rise: the appeal right is already in the policy, and a wrongful removal is not a due-process success. Wellbeing falls by 5 because a reviewer may see the appeal.'
+          : 'Harmful content was removed, and the user can still appeal. Wellbeing falls by 5 if a reviewer sees that appeal. Language fairness is unchanged.'
       };
     }
   } else if (isBorderline) {
-    stepGovernance = s.oversight === 'preremoval'
-      ? 'Routed borderline post to human reviewer queue for context check.'
-      : 'Applied context/fact-check label while keeping post visible.';
-    postDelta = [0, +5, 0, 0, -5];
-    postMathNote = 'Live Post Impact (Borderline Queue/Label): Accountability +5, Wellbeing −5';
-    resultObj = {
-      status: `🔍 BORDERLINE / CONTEXT LABELED (${confidence}% vs. ${cutoff}%)`,
-      bg: '#fef9c3',
-      color: '#854d0e',
-      msg: 'Stays online with reduced reach or human verification because confidence did not cross the removal threshold.'
-    };
+    if (s.oversight === 'preremoval') {
+      stepGovernance = 'Routed the borderline post to a human reviewer. The post stays up while they check it.';
+      postDelta = [0, 0, 0, 0, -5];
+      postMathNote = noteFromDelta('Borderline human queue', postDelta);
+      resultObj = {
+        status: `🔍 BORDERLINE / QUEUED FOR REVIEW (${confidence}% vs. ${cutoff}%)`,
+        bg: '#fef9c3',
+        color: '#854d0e',
+        msg: 'The post stays up and a person has to look at it, so wellbeing falls by 5. An automatic label would not have changed wellbeing.'
+      };
+    } else {
+      stepGovernance = 'Applied a context label and left the post up. No reviewer saw it.';
+      postDelta = [0, 0, 0, 0, 0];
+      postMathNote = noteFromDelta('Borderline automatic label', postDelta);
+      resultObj = {
+        status: `🔍 BORDERLINE / CONTEXT LABELED (${confidence}% vs. ${cutoff}%)`,
+        bg: '#fef9c3',
+        color: '#854d0e',
+        msg: 'The post stays up with a label. No reviewer saw it, so none of the five scores change for this post.'
+      };
+    }
   } else {
-    stepGovernance = 'Cleared automatically; no human intervention required.';
+    stepGovernance = 'Cleared automatically. No reviewer saw it.';
     if (isGenuineHarm) {
-      postDelta = [-10, -10, 0, 0, 0];
-      postMathNote = 'Live Post Impact (Missed Harm / Under-Moderation): Equity −10, Accountability −10';
+      postDelta = [0, -10, 0, 0, 0];
+      postMathNote = noteFromDelta('Missed harm', postDelta);
       resultObj = {
         status: `⚠️ MISSED HARM / PUBLISHED (${confidence}% < ${cutoff}%)`,
         bg: '#fee2e2',
         color: '#991b1b',
-        msg: `Harmful content slipped past your ${cutoff}% threshold unflagged! Dashboard Equity & Accountability penalized for preventable harm.`
+        msg: `Harm stayed online under the ${cutoff}% cutoff. Accountability drops by 10. Language fairness does not: that bar tracks false bans of local speech, not uncaught harm.`
       };
     } else {
-      postDelta = [+5, +5, 0, 0, +5];
-      postMathNote = 'Live Post Impact (Accurate Clearance): Equity +5, Accountability +5, Wellbeing +5';
+      postDelta = [localFairPass, 0, 0, 0, 0];
+      postMathNote = noteFromDelta('Accurate clearance', postDelta);
       resultObj = {
         status: `✅ ACCURATELY PUBLISHED (${confidence}% < ${cutoff}%)`,
         bg: '#dcfce7',
         color: '#166534',
-        msg: 'Benign post cleared accurately—reinforcing Equity, Due Process, and Moderator Wellbeing on the dashboard.'
+        msg: hasLocalLang
+          ? 'A harmless local-language post stayed up, so language fairness rises by 5. No reviewer saw it, and accountability does not get a bonus for an ordinary correct allow.'
+          : 'A harmless post stayed up. Language fairness is unchanged because the post has no Tagalog, Taglish, or Bisaya cue, and no reviewer saw it.'
       };
     }
   }
@@ -386,32 +439,45 @@ function calculateModel() {
     mathLog.push(`+ <strong>${key.toUpperCase()} (${choice}):</strong> [${fmt}]`);
   }
 
-  // Interaction 1: Heavy LLM + Western Dataset -> -15 Equity
+  // Heavy LLM equity is not in the base row. It appears only when the dataset can or cannot support it.
   if (state.model === 'llm' && state.dataset === 'western') {
     scores[0] -= 15;
-    activeInteractions.push("Interaction 1 (−15 Equity): Heavy LLM + Western Dataset confidently misclassifies Tagalog/regional dialects and satire.");
-    mathLog.push(`⚡ <strong>Interaction 1 (LLM + Western):</strong> Equity −15`);
+    activeInteractions.push("Combination (−15 Equity): A heavy LLM trained only on English becomes overconfident and misreads Tagalog, Bisaya, and Taglish.");
+    mathLog.push(`⚡ <strong>Combination (LLM + English-Only):</strong> Equity −15`);
   }
 
-  // Interaction 2: Strict Threshold + Full Automation -> -20 Accountability
+  if (state.model === 'llm' && state.dataset === 'localized') {
+    scores[0] += 10;
+    activeInteractions.push("Combination (+10 Equity): A heavy LLM with a Philippine dataset can read local jokes and sayings instead of guessing.");
+    mathLog.push(`⚡ <strong>Combination (LLM + Localized):</strong> Equity +10`);
+  }
+
+  // Strict has no accountability penalty by itself. The extra hit applies only when nobody can appeal.
   if (state.threshold === 'strict' && state.oversight === 'auto') {
-    scores[1] -= 20;
-    activeInteractions.push("Interaction 2 (−20 Accountability): Aggressive 60% auto-takedowns with zero human appeal create an unaccountable 'black box'.");
-    mathLog.push(`⚡ <strong>Interaction 2 (Strict + Auto):</strong> Accountability −20`);
+    scores[1] -= 15;
+    activeInteractions.push("Combination (−15 Accountability): A 60% cutoff plus no appeal is worse than full automation alone. Strict by itself does not remove the right to appeal.");
+    mathLog.push(`⚡ <strong>Combination (Strict + Auto):</strong> Accountability −15`);
   }
 
-  // Interaction 3: Strict Threshold + Pre-Removal Review -> -15 Wellbeing
+  // Reviewer load changes only when a human is actually in the queue.
   if (state.threshold === 'strict' && state.oversight === 'preremoval') {
     scores[4] -= 15;
-    activeInteractions.push("Interaction 3 (−15 Moderator Wellbeing): Low 60% flag cutoff floods human queues with toxic posts, causing severe burnout.");
-    mathLog.push(`⚡ <strong>Interaction 3 (Strict + Pre-Removal):</strong> Wellbeing −15`);
+    activeInteractions.push("Combination (−15 Moderator Wellbeing): A 60% cutoff floods the pre-removal queue.");
+    mathLog.push(`⚡ <strong>Combination (Strict + Pre-Removal):</strong> Wellbeing −15`);
+  } else if (state.threshold === 'strict' && state.oversight === 'appeals') {
+    scores[4] -= 5;
+    activeInteractions.push("Combination (−5 Moderator Wellbeing): A 60% cutoff sends more appealed posts to reviewers.");
+    mathLog.push(`⚡ <strong>Combination (Strict + Appeals):</strong> Wellbeing −5`);
+  } else if (state.threshold === 'permissive' && state.oversight !== 'auto') {
+    scores[4] += 5;
+    activeInteractions.push("Combination (+5 Moderator Wellbeing): A 95% cutoff puts fewer posts in front of human reviewers.");
+    mathLog.push(`⚡ <strong>Combination (Permissive + Human Review):</strong> Wellbeing +5`);
   }
 
-  // Interaction 4: Heavy LLM + Social Graph Profiling -> -15 Sustainability
   if (state.model === 'llm' && state.profiling === 'graph') {
     scores[2] -= 15;
-    activeInteractions.push("Interaction 4 (−15 Sustainability): Running multimodal LLMs across full user graphs multiplies data-center energy & water use.");
-    mathLog.push(`⚡ <strong>Interaction 4 (LLM + Graph):</strong> Sustainability −15`);
+    activeInteractions.push("Combination (−15 Sustainability): Running a heavy model across whole friend networks multiplies data-center electricity and cooling water.");
+    mathLog.push(`⚡ <strong>Combination (LLM + Social Graph):</strong> Sustainability −15`);
   }
 
   // Evaluate Live Post & Synchronize its real-world outcome into the Dashboard Scores
@@ -433,23 +499,37 @@ function calculateModel() {
   scores = scores.map(s => Math.max(0, Math.min(100, s)));
   mathLog.push(`<strong>Final Clamped (0–100):</strong> [${scores.join(', ')}]`);
 
-  // Stakeholder Impact Summary
+  // Stakeholder notes follow the same indicator meanings as the score rules.
   if (state.dataset === 'localized') {
-    tradeOffNotes.push("✔ Tagalog & regional speakers gain fairer context recognition, though dataset curation adds operational cost.");
+    tradeOffNotes.push("✔ Tagalog, Bisaya, and Taglish speakers face fewer false bans. Curating that data is labor, so it does not lower the energy score.");
   } else {
-    tradeOffNotes.push("✖ Non-English speakers face higher false-positive censorship due to Western-skewed training data.");
+    tradeOffNotes.push("✖ English-only training raises false bans of Tagalog, Bisaya, Taglish, jokes, and everyday speech.");
+  }
+
+  if (state.model === 'regex') {
+    tradeOffNotes.push("✔ Keyword matching is cheap, inspectable, and processes text only. It cannot tell a joke from a threat.");
+  } else if (state.model === 'llm') {
+    tradeOffNotes.push("✖ The heavy model uses much more electricity and water, and it also processes images and audio.");
+  }
+
+  if (state.threshold === 'strict') {
+    tradeOffNotes.push("✖ A 60% cutoff false-bans more ambiguous local speech. Reviewer workload grows only when humans still see the queue.");
+  } else if (state.threshold === 'permissive') {
+    tradeOffNotes.push("✔ A 95% cutoff lets more local speech stand. More real harm stays up, and that missed duty lowers accountability.");
   }
 
   if (state.oversight === 'auto') {
-    tradeOffNotes.push("✔ Human moderators avoid traumatic exposure, but wrongly flagged users lose due process.");
+    tradeOffNotes.push("✔ Reviewers are spared the queue. Users have no appeal when a ban is wrong.");
+  } else if (state.oversight === 'preremoval') {
+    tradeOffNotes.push("✔ A person checks context before deletion. Those reviewers see more disturbing posts.");
   } else {
-    tradeOffNotes.push("✔ Users gain appeal/review rights, while human trust-and-safety workers absorb psychological strain.");
+    tradeOffNotes.push("✔ Users can appeal a removal. Reviewers see the posts that are disputed, not every post.");
   }
 
   if (state.profiling === 'graph') {
-    tradeOffNotes.push("✔ Coordinated bot networks are easier to spot, but everyday users lose data minimization protections (RA 10173).");
+    tradeOffNotes.push("✖ Friend-graph scanning breaks data minimization under RA 10173. It does not make local languages fairer.");
   } else {
-    tradeOffNotes.push("✔ Everyday users retain strong digital privacy through post-only data minimization.");
+    tradeOffNotes.push("✔ Only the post itself is analyzed. That is the stronger data-minimization choice.");
   }
 
   updateUI(scores, activeInteractions, tradeOffNotes, mathLog);
@@ -528,7 +608,7 @@ function updateUI(scores, interactions, notes, mathLog) {
   // Active interactions
   const intContainer = document.getElementById('active-interactions');
   intContainer.innerHTML = interactions.length === 0
-    ? `<span style="color:#475569; font-size:0.83rem;">No penalty interactions triggered under this combination.</span>`
+    ? `<span style="color:#475569; font-size:0.83rem;">No combination effects apply to these settings.</span>`
     : interactions.map(txt => `<div class="interaction-badge">⚡ ${txt}</div>`).join('');
 
   // Stakeholder gains/losses
