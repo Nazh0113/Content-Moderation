@@ -39,12 +39,12 @@ const rules = {
 let activeScenario = null;
 let lastScenarioIndex = -1;
 
-function lucideIcon(name) {
-  return `<svg class="lucide-icon" aria-hidden="true"><use href="#lucide-${name}"></use></svg>`;
+function renderIcon(name) {
+  return `<svg class="ui-icon" width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
 }
 
 function setIconButtonLabel(button, icon, text) {
-  button.querySelector('use').setAttribute('href', `#lucide-${icon}`);
+  button.querySelector('use').setAttribute('href', `#icon-${icon}`);
   button.querySelector('span').textContent = text;
 }
 
@@ -53,7 +53,7 @@ function evaluateLivePost(rawText, s, knownGroundTruth = null) {
   const text = rawText.trim();
   if (!text) {
     return {
-      icon: 'message-circle',
+      icon: 'chat-circle',
       status: 'Awaiting a post',
       tone: 'neutral',
       msg: 'Write a post or choose a sample, then select Evaluate Post.',
@@ -238,7 +238,7 @@ const lower = text.toLowerCase();
         postDelta = [-10, -10, 0, 0, 0];
         postMathNote = 'Live Post Impact (False-Positive Censorship): Equity −10, Accountability −10';
         resultObj = {
-          icon: 'ban',
+          icon: 'prohibit',
           status: `Wrongly removed (${confidence}% ≥ ${cutoff}%)`,
           tone: 'critical',
           msg: 'The post was removed without an appeal. Equity and accountability scores fell.'
@@ -268,7 +268,7 @@ const lower = text.toLowerCase();
       postDelta = [!isGenuineHarm ? -5 : +5, +5, 0, 0, -5];
       postMathNote = `Live Post Impact (Removed w/ Appeal): Equity ${!isGenuineHarm ? '−5' : '+5'}, Accountability +5, Wellbeing −5`;
       resultObj = {
-        icon: 'triangle-alert',
+        icon: 'warning',
         status: `Removed with an appeal option (${confidence}% ≥ ${cutoff}%)`,
         tone: 'strained',
         msg: 'Content removed initially, but user retains due process to appeal to a human reviewer.'
@@ -281,7 +281,7 @@ const lower = text.toLowerCase();
     postDelta = [0, +5, 0, 0, -5];
     postMathNote = 'Live Post Impact (Borderline Queue/Label): Accountability +5, Wellbeing −5';
     resultObj = {
-      icon: 'search',
+      icon: 'magnifying-glass',
       status: `Borderline risk (${confidence}% vs. ${cutoff}%)`,
       tone: 'balanced',
       msg: 'Stays online with reduced reach or human verification because confidence did not cross the removal threshold.'
@@ -292,7 +292,7 @@ const lower = text.toLowerCase();
       postDelta = [-10, -10, 0, 0, 0];
       postMathNote = 'Live Post Impact (Missed Harm / Under-Moderation): Equity −10, Accountability −10';
       resultObj = {
-        icon: 'triangle-alert',
+        icon: 'warning',
         status: `Harmful post published (${confidence}% < ${cutoff}%)`,
         tone: 'critical',
         msg: `The risk score fell below your ${cutoff}% threshold. Equity and accountability scores fell.`
@@ -301,7 +301,7 @@ const lower = text.toLowerCase();
       postDelta = [+5, +5, 0, 0, +5];
       postMathNote = 'Live Post Impact (Accurate Clearance): Equity +5, Accountability +5, Wellbeing +5';
       resultObj = {
-        icon: 'circle-check',
+        icon: 'check-circle',
         status: `Harmless post published (${confidence}% < ${cutoff}%)`,
         tone: 'strong',
         msg: 'Benign post cleared accurately—reinforcing Equity, Due Process, and Moderator Wellbeing on the dashboard.'
@@ -423,28 +423,28 @@ function calculateModel() {
   if (state.model === 'llm' && state.dataset === 'western') {
     scores[0] -= 15;
     activeInteractions.push("Interaction 1 (−15 Equity): Heavy LLM + Western Dataset confidently misclassifies Tagalog/regional dialects and satire.");
-    mathLog.push(`${lucideIcon('zap')} <strong>Interaction 1 (LLM + Western):</strong> Equity −15`);
+    mathLog.push(`${renderIcon('lightning')} <strong>Interaction 1 (LLM + Western):</strong> Equity −15`);
   }
 
   // Interaction 2: Strict Threshold + Full Automation -> -20 Accountability
   if (state.threshold === 'strict' && state.oversight === 'auto') {
     scores[1] -= 20;
     activeInteractions.push("Interaction 2 (−20 Accountability): Aggressive 60% auto-takedowns with zero human appeal create an unaccountable 'black box'.");
-    mathLog.push(`${lucideIcon('zap')} <strong>Interaction 2 (Strict + Auto):</strong> Accountability −20`);
+    mathLog.push(`${renderIcon('lightning')} <strong>Interaction 2 (Strict + Auto):</strong> Accountability −20`);
   }
 
   // Interaction 3: Strict Threshold + Pre-Removal Review -> -15 Wellbeing
   if (state.threshold === 'strict' && state.oversight === 'preremoval') {
     scores[4] -= 15;
     activeInteractions.push("Interaction 3 (−15 Moderator Wellbeing): Low 60% flag cutoff floods human queues with toxic posts, causing severe burnout.");
-    mathLog.push(`${lucideIcon('zap')} <strong>Interaction 3 (Strict + Pre-Removal):</strong> Wellbeing −15`);
+    mathLog.push(`${renderIcon('lightning')} <strong>Interaction 3 (Strict + Pre-Removal):</strong> Wellbeing −15`);
   }
 
   // Interaction 4: Heavy LLM + Social Graph Profiling -> -15 Sustainability
   if (state.model === 'llm' && state.profiling === 'graph') {
     scores[2] -= 15;
     activeInteractions.push("Interaction 4 (−15 Sustainability): Running multimodal LLMs across full user graphs multiplies data-center energy & water use.");
-    mathLog.push(`${lucideIcon('zap')} <strong>Interaction 4 (LLM + Graph):</strong> Sustainability −15`);
+    mathLog.push(`${renderIcon('lightning')} <strong>Interaction 4 (LLM + Graph):</strong> Sustainability −15`);
   }
 
   // Evaluate Live Post & Synchronize its real-world outcome into the Dashboard Scores
@@ -458,7 +458,7 @@ function calculateModel() {
   if (postResult.postDelta) {
     scores = scores.map((val, i) => val + postResult.postDelta[i]);
     if (postResult.postMathNote) {
-      mathLog.push(`${lucideIcon('smartphone')} <strong>${postResult.postMathNote}</strong>`);
+      mathLog.push(`${renderIcon('device-mobile')} <strong>${postResult.postMathNote}</strong>`);
     }
   }
 
@@ -507,7 +507,7 @@ function renderPostResult(res) {
     `;
   }
 
-  outEl.innerHTML = `<strong>${lucideIcon(res.icon)} ${res.status}:</strong> ${res.msg}${stepsHtml}`;
+  outEl.innerHTML = `<strong>${renderIcon(res.icon)} ${res.status}:</strong> ${res.msg}${stepsHtml}`;
 
   const timeEl = document.getElementById('eval-timestamp');
   if (timeEl) {
@@ -529,8 +529,8 @@ function updateUI(scores, interactions, notes, mathLog) {
   scores.forEach((val, i) => {
     const diff = val - 50;
     let deltaHtml = `<span class="delta-neutral">(0)</span>`;
-    if (diff > 0) deltaHtml = `<span class="delta-up">${lucideIcon('arrow-up')} +${diff}</span>`;
-    if (diff < 0) deltaHtml = `<span class="delta-down">${lucideIcon('arrow-down')} ${diff}</span>`;
+    if (diff > 0) deltaHtml = `<span class="delta-up">${renderIcon('arrow-up')} +${diff}</span>`;
+    if (diff < 0) deltaHtml = `<span class="delta-down">${renderIcon('arrow-down')} ${diff}</span>`;
 
     document.getElementById(`val-${ids[i]}`).innerHTML = `${val} ${deltaHtml}`;
     document.getElementById(`bar-${ids[i]}`).style.width = `${val}%`;
@@ -561,7 +561,7 @@ function updateUI(scores, interactions, notes, mathLog) {
   const intContainer = document.getElementById('active-interactions');
   intContainer.innerHTML = interactions.length === 0
     ? `<span>No extra penalties for this combination.</span>`
-    : interactions.map(txt => `<div class="interaction-note">${lucideIcon('zap')}<span>${txt}</span></div>`).join('');
+    : interactions.map(txt => `<div class="interaction-note">${renderIcon('lightning')}<span>${txt}</span></div>`).join('');
 
   // Stakeholder gains/losses
   document.getElementById('stakeholder-list').innerHTML = notes
@@ -670,9 +670,9 @@ mathToggleBtn.addEventListener('click', () => {
   const isOpen = drawer.classList.toggle('open');
   mathToggleBtn.setAttribute('aria-expanded', String(isOpen));
   if (isOpen) {
-    setIconButtonLabel(mathToggleBtn, 'chevron-up', 'Hide score calculations');
+    setIconButtonLabel(mathToggleBtn, 'caret-up', 'Hide score calculations');
   } else {
-    setIconButtonLabel(mathToggleBtn, 'search', 'Show score calculations');
+    setIconButtonLabel(mathToggleBtn, 'magnifying-glass', 'Show score calculations');
   }
 });
 

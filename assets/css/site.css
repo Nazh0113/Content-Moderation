@@ -105,10 +105,7 @@ header [hidden] { display: none; }
 .nav-toggle svg {
   width: 1.5rem;
   height: 1.5rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
+  fill: currentColor;
 }
 .nav-toggle .nav-toggle-close,
 .nav-toggle[aria-expanded="true"] .nav-toggle-menu { display: none; }
@@ -440,14 +437,14 @@ main li:last-child { margin-bottom: 0; }
 .ind-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.65rem; margin-bottom: 0.4rem; font-weight: 600; }
 .ind-header > span:last-child { white-space: nowrap; }
 .ind-label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.45rem; min-width: 0; }
-.ind-label .lucide-icon { margin-top: 0.27em; color: var(--control-border); }
+.ind-label .ui-icon { margin-top: 0.27em; color: var(--control-border); }
 .ind-sub { font-size: var(--type-label); margin-bottom: 0.65rem; }
 .bar-bg { background: var(--border); height: 11px; border-radius: 999px; overflow: hidden; }
 .bar-fill { height: 100%; transition: width var(--motion-spring); border-radius: 999px; }
 
 .delta-up, .delta-down { font-weight: 700; font-size: var(--type-label); }
-.delta-up .lucide-icon { color: var(--success); }
-.delta-down .lucide-icon { color: var(--danger); }
+.delta-up .ui-icon { color: var(--success); }
+.delta-down .ui-icon { color: var(--danger); }
 .delta-neutral { font-weight: 600; font-size: var(--type-label); }
 
 .score-status {
@@ -501,7 +498,7 @@ main li:last-child { margin-bottom: 0; }
   font-weight: 500;
   line-height: var(--golden-ratio);
 }
-.mock-outcome > strong .lucide-icon { color: var(--tone-accent, currentColor); }
+.mock-outcome > strong .ui-icon { color: var(--tone-accent, currentColor); }
 .outcome-steps {
   margin-top: 0.85rem;
   padding-top: 0.85rem;
@@ -562,7 +559,7 @@ main li:last-child { margin-bottom: 0; }
   font-size: var(--type-label);
 }
 .interaction-note + .interaction-note { margin-top: 0.75rem; }
-.interaction-note .lucide-icon { color: var(--warning); margin-top: 0.27em; }
+.interaction-note .ui-icon { color: var(--warning); margin-top: 0.27em; }
 
 #stakeholder-list li:not(:last-child) { margin-bottom: 0.85rem; }
 
@@ -620,15 +617,11 @@ th { background: var(--bg); font-weight: 700; }
   background: var(--button-hover);
 }
 
-.lucide-symbols { position: absolute; }
-.lucide-icon {
+.icon-symbols { position: absolute; }
+.ui-icon {
   width: 1.1em;
   height: 1.1em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: currentColor;
   flex: none;
   vertical-align: -0.17em;
 }
