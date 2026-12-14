@@ -3,7 +3,9 @@ const presets = {
   default: { model: 'nlp', threshold: 'balanced', dataset: 'western', oversight: 'appeals', profiling: 'post' },
   bigtech: { model: 'llm', threshold: 'strict', dataset: 'western', oversight: 'auto', profiling: 'graph' },
   rights:  { model: 'nlp', threshold: 'balanced', dataset: 'localized', oversight: 'preremoval', profiling: 'post' },
-  eco:     { model: 'regex', threshold: 'permissive', dataset: 'localized', oversight: 'appeals', profiling: 'post' }
+  eco:     { model: 'regex', threshold: 'permissive', dataset: 'localized', oversight: 'appeals', profiling: 'post' },
+  // Catch harm hard with a strong model and Philippine-language data, but skip appeals and skip friend-graph scanning.
+  safety:  { model: 'llm', threshold: 'strict', dataset: 'localized', oversight: 'auto', profiling: 'post' }
 };
 
 let state = { ...presets.default };
@@ -616,11 +618,13 @@ function calculateModel() {
   if (state.threshold === 'strict') {
     tradeOffNotes.push("✖ A 60% cutoff false-bans more ambiguous local speech. Reviewer workload grows only when humans still see the queue.");
   } else if (state.threshold === 'permissive') {
-    tradeOffNotes.push("✖ People targeted by hate or hoaxes lose protection when real harm stays online under a high cutoff (Association for Computing Machinery [ACM], 2018). Local speech may stand more often, but missed harm still lowers accountability.");
+    tradeOffNotes.push("✔ Regional-language users gain when Tagalog, Taglish, and Bisaya jokes and everyday speech stay up under a 95% cutoff (UNESCO, 2021).");
+    tradeOffNotes.push("✖ People targeted by hate or hoaxes lose protection when real harm stays online under that high cutoff (Association for Computing Machinery [ACM], 2018).");
   }
 
   if (state.oversight === 'auto') {
-    tradeOffNotes.push("✔ Reviewers are spared the queue. Users have no appeal when a ban is wrong.");
+    tradeOffNotes.push("✔ Human moderators gain wellbeing: Reviewers are spared of the traumatic review queue under full automation.");
+    tradeOffNotes.push("✖ Users lose due process: there is no appeal when a ban is wrong (ACM, 2018).");
   } else if (state.oversight === 'preremoval') {
     tradeOffNotes.push("✔ Reviewers protect the public interest before a post is deleted, even when speed or management pressure pushes for instant takedown (ACM & IEEE Computer Society, 1999).");
     tradeOffNotes.push("✖ Trust-and-safety workers absorb psychological load; responsible practice means not treating that harm as free (ACM, 2018).");

@@ -250,6 +250,19 @@ main li:last-child { margin-bottom: 0; }
   padding: 0.95rem;
   margin-top: 1rem;
 }
+.sim-limit-note {
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  border-radius: 6px;
+  color: #92400e;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  margin: 0 0 0.75rem 0;
+  padding: 0.55rem 0.7rem;
+}
+.sim-limit-note strong {
+  color: #78350f;
+}
 .mock-post-header {
   display: flex;
   justify-content: space-between;
