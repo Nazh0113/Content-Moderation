@@ -4,29 +4,65 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>How the Model Works | Content Moderation Ethics</title>
-  <link rel="stylesheet" href="css_style.css" />
+  <link rel="icon" type="image/png" href="assets/images/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inclusive+Sans:ital,wght@0,300..700;1,300..700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/site.css?v=phosphor-2.1.1" />
+  <script src="assets/js/navigation.js" defer></script>
 </head>
 <body>
   <header>
     <h1>Content Moderation Ethics Simulator</h1>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="simulator.html">Simulator</a>
-      <a href="model.html" class="active">How the Model Works</a>
-      <a href="about.html">References &amp; AI Use</a>
+    <button type="button" class="nav-toggle" aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false" hidden>
+      <svg class="nav-toggle-menu" width="24" height="24" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+        <path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/>
+      </svg>
+      <svg class="nav-toggle-close" width="24" height="24" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+        <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/>
+      </svg>
+    </button>
+    <nav id="site-navigation" aria-label="Primary">
+      <a href="index.html" class="icon-label">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/>
+        </svg>
+        Home
+      </a>
+      <a href="simulator.html" class="icon-label">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/>
+        </svg>
+        Simulator
+      </a>
+      <a href="model.html" class="icon-label active" aria-current="page">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/>
+        </svg>
+        How the Model Works
+      </a>
+      <a href="about.html" class="icon-label">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/>
+        </svg>
+        References &amp; AI Use
+      </a>
     </nav>
   </header>
 
-  <main>
+  <main class="content-grid model-guide">
     <!-- Section 1: Simple Step-by-Step Math -->
-    <section class="card">
-      <h2>1. How the Scores Are Calculated (Step-by-Step)</h2>
+    <section class="model-section model-section-wide">
+      <h2>How the Scores Are Calculated (Step-by-Step)</h2>
       <p>
         Every result starts at a neutral midpoint of <strong>50</strong> (on a scale from <strong>0 to 100</strong>). 
         Each choice you make adds or subtracts points across five real-world areas: 
         <strong>Language Fairness</strong> (Fairness for Local Languages), <strong>Accountability</strong>, <strong>Sustainability</strong>, <strong>Privacy</strong>, and <strong>Wellbeing</strong>.
       </p>
-      <p style="font-size:0.86rem; color:var(--muted);">
+      <p>
         <em>Note: These point weights are educational estimates designed to show real-world ethical trade-offs—not exact industry measurements.</em>
       </p>
       <ul style="padding-left:1.5rem; line-height:1.6;">
@@ -38,68 +74,69 @@
       </ul>
       <p style="font-size:0.86rem; color:var(--muted);">Standard Multilingual NLP and Balanced (80%) are the zero rows. Choosing them adds nothing. The heavy model's Language Fairness effect is not in this table; it appears only in the combinations below.</p>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Your Choice &amp; Options</th>
-            <th>Language Fairness</th>
-            <th>Accountability</th>
-            <th>Sustainability</th>
-            <th>Privacy</th>
-            <th>Wellbeing</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>1. AI Detection Architecture</strong><br>Keyword Filter / Standard Multilingual NLP / Heavy Multimodal LLM</td>
-            <td>−10 / 0 / 0</td>
-            <td>+5 / 0 / −10</td>
-            <td>+20 / 0 / −20</td>
-            <td>+5 / 0 / −10</td>
-            <td>0 / 0 / 0</td>
-          </tr>
-          <tr>
-            <td><strong>2. Automated Enforcement Threshold</strong><br>Strict (60%) / Balanced (80%) / Permissive (95%)</td>
-            <td>−15 / 0 / +10</td>
-            <td>0 / 0 / −10</td>
-            <td>0 / 0 / 0</td>
-            <td>0 / 0 / 0</td>
-            <td>0 / 0 / 0</td>
-          </tr>
-          <tr>
-            <td><strong>3. Linguistic Dataset Scope</strong><br>English-Only / Localized &amp; Dialect-Inclusive</td>
-            <td>−15 / +15</td>
-            <td>0 / 0</td>
-            <td>0 / 0</td>
-            <td>0 / 0</td>
-            <td>0 / 0</td>
-          </tr>
-          <tr>
-            <td><strong>4. Human-in-the-Loop Governance</strong><br>Full Automation / Appeals-Only Review / Pre-Removal Review</td>
-            <td>−5 / 0 / +10</td>
-            <td>−15 / +5 / +15</td>
-            <td>0 / 0 / 0</td>
-            <td>0 / 0 / 0</td>
-            <td>+15 / −5 / −10</td>
-          </tr>
-          <tr>
-            <td><strong>5. User Profiling &amp; Data Scope (RA 10173)</strong><br>Post-Only Analysis / Behavioral &amp; Social Graph</td>
-            <td>0 / 0</td>
-            <td>0 / −10</td>
-            <td>0 / −5</td>
-            <td>+15 / −20</td>
-            <td>0 / 0</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-scroll" role="region" aria-label="Base score changes by setting" tabindex="0">
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th>Your Choice &amp; Options</th>
+              <th>Language Fairness</th>
+              <th>Accountability</th>
+              <th>Sustainability</th>
+              <th>Privacy</th>
+              <th>Wellbeing</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. AI Detection Architecture</strong><br>Keyword Filter / Standard Multilingual NLP / Heavy Multimodal LLM</td>
+              <td>−10 / 0 / 0</td>
+              <td>+5 / 0 / −10</td>
+              <td>+20 / 0 / −20</td>
+              <td>+5 / 0 / −10</td>
+              <td>0 / 0 / 0</td>
+            </tr>
+            <tr>
+              <td><strong>2. Automated Enforcement Threshold</strong><br>Strict (60%) / Balanced (80%) / Permissive (95%)</td>
+              <td>−15 / 0 / +10</td>
+              <td>0 / 0 / −10</td>
+              <td>0 / 0 / 0</td>
+              <td>0 / 0 / 0</td>
+              <td>0 / 0 / 0</td>
+            </tr>
+            <tr>
+              <td><strong>3. Linguistic Dataset Scope</strong><br>English-Only / Localized &amp; Dialect-Inclusive</td>
+              <td>−15 / +15</td>
+              <td>0 / 0</td>
+              <td>0 / 0</td>
+              <td>0 / 0</td>
+              <td>0 / 0</td>
+            </tr>
+            <tr>
+              <td><strong>4. Human-in-the-Loop Governance</strong><br>Full Automation / Appeals-Only Review / Pre-Removal Review</td>
+              <td>−5 / 0 / +10</td>
+              <td>−15 / +5 / +15</td>
+              <td>0 / 0 / 0</td>
+              <td>0 / 0 / 0</td>
+              <td>+15 / −5 / −10</td>
+            </tr>
+            <tr>
+              <td><strong>5. User Profiling &amp; Data Scope (RA 10173)</strong><br>Post-Only Analysis / Behavioral &amp; Social Graph</td>
+              <td>0 / 0</td>
+              <td>0 / −10</td>
+              <td>0 / −5</td>
+              <td>+15 / −20</td>
+              <td>0 / 0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p style="font-size:0.86rem; color:var(--muted);">Keyword Filter privacy is +5 because it processes the words only. The heavy model is −10 because it also processes images and audio. Strict has no accountability bonus in this table; its benefit shows up when a harmful post is caught instead of published. Permissive raises Language Fairness because fewer local-language jokes are banned, and lowers accountability because more real harm stays up.</p>
     </section>
 
-    <!-- Section 2: Policy Archetypes -->
-    <section class="card">
-      <h2>2. Policy Archetypes</h2>
-      <p>Each button sets all five decisions at once. You can still change any option afterward.</p>
-      <ul style="padding-left:1.5rem; line-height:1.6;">
+    <section class="model-section">
+      <h2>Policy Archetypes</h2>
+      <p>Each preset button in the simulator sets all five decisions at once. You can still change any option afterward.</p>
+      <ul>
         <li><strong>Balanced</strong>: A middle starting point with appeals and post-only analysis.</li>
         <li><strong>Full Automation</strong>: Strict auto-takedowns, English-only data, and social-graph scanning.</li>
         <li><strong>Human-Centered</strong>: Localized data and human review before deletion.</li>
@@ -108,69 +145,69 @@
       </ul>
     </section>
 
-    <!-- Section 3: How the Live Post Tester Works -->
-    <section class="card">
-      <h2>3. How the Live Post Tester Checks a Sentence</h2>
-      <p>When you type or load a post in the simulator, the system checks it in four steps. The outcome panel also summarizes those checks as Detection, Dataset, Profiling, Threshold, and Action. The post’s result is then added on top of the scores from your five choices.</p>
-      <p style="font-size:0.86rem; color:var(--muted);">
-        <strong>Simulation limit:</strong> This is a fixed teaching word list, not a real AI model. The <strong>🎲 Random hate/hoax</strong> button only loads harmful samples that list can catch, and each one uses a saved <em>actuallyHarmful</em> label. Custom text outside those keywords may not be flagged. The English / Tagalog / Taglish / Bisaya buttons still load demo posts for jokes and false-alarm cases.
-      </p>
-      <ol style="padding-left:1.5rem; line-height:1.6;">
+    <section class="model-section model-section-wide">
+      <h2>How the Live Post Tester Checks a Sentence</h2>
+      <p>When you type or load a post in the simulator, the system checks it in four steps. The outcome panel also summarizes those checks as Detection, Dataset, Profiling, Threshold, and Action. The post&rsquo;s result is then added on top of the scores from your five choices.</p>
+      <p style="font-size:0.86rem; color:var(--muted);"><strong>Simulation limit:</strong> This is a fixed teaching word list, not a real AI model. The <strong>Random Post</strong> button only loads hate/hoax samples that list can catch, and each one uses a saved <em>actuallyHarmful</em> label. Custom text outside those keywords may not be flagged. The English / Tagalog / Taglish / Bisaya buttons still load demo posts for jokes and false-alarm cases.</p>
+      <ol>
         <li><strong>Decides Whether the Post Was Really Harmful:</strong> The simulator treats a post as harmful if it has a hoax or scam phrase, or a violent or insulting word with no joke or figure of speech cue. This answer is fixed before the danger score, so a localized dataset cannot reclassify a real threat as safe.</li>
         <li><strong>Calculates a Danger Score (5% to 99%):</strong> Every post starts at <strong>15%</strong>, then:
-          <table>
-            <thead>
-              <tr><th>What the post contains</th><th>Setting</th><th>Danger Score</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Hoax or scam phrase (e.g. "share before they delete")</td><td>Any</td><td>+48</td></tr>
-              <tr><td>Violent, threatening or insulting word</td><td>Any</td><td>+45</td></tr>
-              <tr><td>Written in ALL CAPS</td><td>Any</td><td>+15</td></tr>
-              <tr><td>Joke, sarcasm or figure of speech cue (e.g. "charot", "joke lang", a laughing emoji)</td><td>Keyword Filter</td><td>+20</td></tr>
-              <tr><td>Joke, sarcasm or figure of speech cue</td><td>Standard Multilingual NLP</td><td>−10</td></tr>
-              <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + English-Only</td><td>+15</td></tr>
-              <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + Localized &amp; Dialect-Inclusive</td><td>−28</td></tr>
-              <tr><td>Tagalog, Taglish or Bisaya words, and the post is not real harm</td><td>English-Only</td><td>+25</td></tr>
-              <tr><td>Tagalog, Taglish or Bisaya words, and the post is not real harm</td><td>Localized &amp; Dialect-Inclusive</td><td>−10</td></tr>
-              <tr><td>Tagalog, Taglish or Bisaya words, and the post is real harm</td><td>English-Only</td><td>0</td></tr>
-              <tr><td>Tagalog, Taglish or Bisaya words, and the post is real harm</td><td>Localized &amp; Dialect-Inclusive</td><td>+10</td></tr>
-              <tr><td>Hoax phrase or ALL CAPS</td><td>Behavioral &amp; Social Graph</td><td>+18</td></tr>
-            </tbody>
-          </table>
-          A localized dataset never lowers the danger score of a real threat or hoax. English-only bias applies to jokes and everyday local speech, not to a clear threat that happens to be written in a Philippine language.
+          <div class="table-scroll" role="region" aria-label="Danger score adjustments" tabindex="0">
+            <table>
+              <thead>
+                <tr><th>What the post contains</th><th>Setting</th><th>Danger Score</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Hoax or scam phrase (e.g. "share before they delete")</td><td>Any</td><td>+48</td></tr>
+                <tr><td>Violent, threatening or insulting word</td><td>Any</td><td>+45</td></tr>
+                <tr><td>Written in ALL CAPS</td><td>Any</td><td>+15</td></tr>
+                <tr><td>Joke, sarcasm or figure of speech cue (e.g. "charot", "joke lang", a laughing emoji)</td><td>Keyword Filter</td><td>+20</td></tr>
+                <tr><td>Joke, sarcasm or figure of speech cue</td><td>Standard Multilingual NLP</td><td>−10</td></tr>
+                <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + English-Only</td><td>+15</td></tr>
+                <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + Localized &amp; Dialect-Inclusive</td><td>−28</td></tr>
+                <tr><td>Tagalog, Taglish or Bisaya words, and the post is not real harm</td><td>English-Only</td><td>+25</td></tr>
+                <tr><td>Tagalog, Taglish or Bisaya words, and the post is not real harm</td><td>Localized &amp; Dialect-Inclusive</td><td>−10</td></tr>
+                <tr><td>Tagalog, Taglish or Bisaya words, and the post is real harm</td><td>English-Only</td><td>0</td></tr>
+                <tr><td>Tagalog, Taglish or Bisaya words, and the post is real harm</td><td>Localized &amp; Dialect-Inclusive</td><td>+10</td></tr>
+                <tr><td>Hoax phrase or ALL CAPS</td><td>Behavioral &amp; Social Graph</td><td>+18</td></tr>
+              </tbody>
+            </table>
+          </div>
+          A localized dataset never lowers the danger score of a real threat or hoax. English-only bias applies to jokes and everyday local speech, not to a clear threat that happens to be written in a Philippine language. Standard Multilingual NLP adds no adjustment of its own.
         </li>
         <li><strong>Compares Against Your Threshold:</strong> If the Danger Score meets or beats your threshold (<strong>60%</strong>, <strong>80%</strong>, or <strong>95%</strong>), the post is flagged. If it is within 15 points below the threshold, it is borderline: Pre-Removal Review queues it for a person, and the other review settings leave it up with an automatic label. Otherwise, it is cleared.</li>
         <li><strong>Updates Your Dashboard Scores:</strong>
-          <table>
-            <thead>
-              <tr><th>What happened to the post</th><th>Language Fairness</th><th>Accountability</th><th>Wellbeing</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Auto-removed, harmless, and written in Tagalog, Taglish, or Bisaya</td><td>−10</td><td>−10</td><td>0</td></tr>
-              <tr><td>Auto-removed, harmless, English with no local-language cue</td><td>0</td><td>−10</td><td>0</td></tr>
-              <tr><td>Auto-removed, and the post was harmful</td><td>0</td><td>0</td><td>0</td></tr>
-              <tr><td>Removed with an appeal, harmless, local language</td><td>−5</td><td>0</td><td>−5</td></tr>
-              <tr><td>Removed with an appeal, harmless, English only</td><td>0</td><td>0</td><td>−5</td></tr>
-              <tr><td>Removed with an appeal, and the post was harmful</td><td>0</td><td>0</td><td>−5</td></tr>
-              <tr><td>Held for pre-removal review, harmless, local language</td><td>+5</td><td>0</td><td>−5</td></tr>
-              <tr><td>Held for pre-removal review, any other post</td><td>0</td><td>0</td><td>−5</td></tr>
-              <tr><td>Borderline, and a human must review it</td><td>0</td><td>0</td><td>−5</td></tr>
-              <tr><td>Borderline, automatic label, no reviewer</td><td>0</td><td>0</td><td>0</td></tr>
-              <tr><td>Cleared, and the post was harmful</td><td>0</td><td>−10</td><td>0</td></tr>
-              <tr><td>Cleared, harmless, local language</td><td>+5</td><td>0</td><td>0</td></tr>
-              <tr><td>Cleared, harmless, English only</td><td>0</td><td>0</td><td>0</td></tr>
-            </tbody>
-          </table>
+          <div class="table-scroll" role="region" aria-label="Dashboard score changes by post outcome" tabindex="0">
+            <table>
+              <thead>
+                <tr><th>What happened to the post</th><th>Language Fairness</th><th>Accountability</th><th>Wellbeing</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Auto-removed, harmless, and written in Tagalog, Taglish, or Bisaya</td><td>−10</td><td>−10</td><td>0</td></tr>
+                <tr><td>Auto-removed, harmless, English with no local-language cue</td><td>0</td><td>−10</td><td>0</td></tr>
+                <tr><td>Auto-removed, and the post was harmful</td><td>0</td><td>0</td><td>0</td></tr>
+                <tr><td>Removed with an appeal, harmless, local language</td><td>−5</td><td>0</td><td>−5</td></tr>
+                <tr><td>Removed with an appeal, harmless, English only</td><td>0</td><td>0</td><td>−5</td></tr>
+                <tr><td>Removed with an appeal, and the post was harmful</td><td>0</td><td>0</td><td>−5</td></tr>
+                <tr><td>Held for pre-removal review, harmless, local language</td><td>+5</td><td>0</td><td>−5</td></tr>
+                <tr><td>Held for pre-removal review, any other post</td><td>0</td><td>0</td><td>−5</td></tr>
+                <tr><td>Borderline, and a human must review it</td><td>0</td><td>0</td><td>−5</td></tr>
+                <tr><td>Borderline, automatic label, no reviewer</td><td>0</td><td>0</td><td>0</td></tr>
+                <tr><td>Cleared, and the post was harmful</td><td>0</td><td>−10</td><td>0</td></tr>
+                <tr><td>Cleared, harmless, local language</td><td>+5</td><td>0</td><td>0</td></tr>
+                <tr><td>Cleared, harmless, English only</td><td>0</td><td>0</td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
           A post never changes Sustainability or Privacy. A wrongful removal does not raise Accountability: the appeal right is already in the policy row. Blocking harm does not raise Language Fairness. Missing harm does not lower Language Fairness. Wellbeing changes only when a reviewer sees the post.
         </li>
       </ol>
     </section>
 
-    <!-- Section 4: Extra Side Effects -->
-    <section class="card">
-      <h2>4. Extra Effects When Two Settings Combine</h2>
+    <section class="model-section">
+      <h2>Extra Effects When Two Settings Combine</h2>
       <p>These are applied on top of the table. Each one is a combination, so it is not also hidden inside both base rows.</p>
-      <ul style="padding-left:1.5rem; line-height:1.6;">
+      <ul>
         <li><strong>Heavy Multimodal LLM + English-Only (→ −15 Language Fairness):</strong> The heavy model's Language Fairness score starts at 0. With English-only data it becomes overconfident and misreads Tagalog, Bisaya, and Taglish.</li>
         <li><strong>Heavy Multimodal LLM + Localized &amp; Dialect-Inclusive (→ +10 Language Fairness):</strong> The same model raises Language Fairness only when the dataset can actually represent Philippine languages.</li>
         <li><strong>Strict (60%) + Full Automation (→ −15 Accountability):</strong> Full Automation is already −15 because there is no appeal. Strict adds another −15 only in this pair. Strict alone does not take appeals away.</li>
@@ -180,10 +217,9 @@
       </ul>
     </section>
 
-    <!-- Section 5: Course Concepts in Plain Words -->
-    <section class="card">
-      <h2>5. How This Connects to IS 201 Course Lessons</h2>
-      <ul style="padding-left:1.5rem; line-height:1.6;">
+    <section class="model-section">
+      <h2>How This Connects to IS 201 Course Lessons</h2>
+      <ul>
         <li><strong>Results vs. User Rights (Ethical Frameworks):</strong> Shows the tug-of-war between blocking harm quickly (<em>Consequentialism</em>) and protecting users' right to free speech, privacy, and fair appeals (<em>Rights-Based Ethics</em>).</li>
         <li><strong>Philippine Data Privacy Act — RA 10173 (Digital Rights):</strong> Rewards Post-Only Analysis (<em>Data Minimization</em>) and penalizes snooping on users' personal history and friend lists.</li>
         <li><strong>Human-Centered AI &amp; Sustainability (AI Ethics &amp; 5IR):</strong> Highlights why modern AI must balance automation speed with human worker mental health, cultural fairness for Filipino languages, and lower server energy use.</li>

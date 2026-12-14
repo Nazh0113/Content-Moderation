@@ -46,14 +46,23 @@ const rules = {
 let activeScenario = null;
 let lastScenarioIndex = -1;
 
+function renderIcon(name) {
+  return `<svg class="ui-icon" width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
+}
+
+function setIconButtonLabel(button, icon, text) {
+  button.querySelector('use').setAttribute('href', `#icon-${icon}`);
+  button.querySelector('span').textContent = text;
+}
+
 // Rule-based live post classifier + Ethical Consequence Modifier
 function evaluateLivePost(rawText, s, knownGroundTruth = null) {
   const text = rawText.trim();
   if (!text) {
     return {
+      icon: 'chat-circle',
       status: 'Awaiting input',
-      bg: '#f1f5f9',
-      color: '#475569',
+      tone: 'neutral',
       msg: 'Load a sample or type a post, then click Evaluate Post.',
       pipelineSteps: [],
       postDelta: [0, 0, 0, 0, 0],
@@ -258,9 +267,9 @@ const lower = text.toLowerCase();
         postDelta = [localFalseBan, -10, 0, 0, 0];
         postMathNote = 'Wrongful auto-removal';
         resultObj = {
+          icon: 'prohibit',
           status: 'Wrongful auto-removal',
-          bg: '#fee2e2',
-          color: '#991b1b',
+          tone: 'critical',
           msg: hasLocalLang
             ? 'Harmless local speech was deleted with no appeal. Fairness and accountability drop.'
             : 'A harmless post was deleted with no appeal. Accountability drops.'
@@ -269,9 +278,9 @@ const lower = text.toLowerCase();
         postDelta = [0, 0, 0, 0, 0];
         postMathNote = 'Harm auto-blocked';
         resultObj = {
+          icon: 'shield',
           status: 'Harm auto-blocked',
-          bg: '#dbeafe',
-          color: '#1e3a8a',
+          tone: 'strong',
           msg: 'Harmful content was blocked. Reviewer protection is already in the Full Automation policy.'
         };
       }
@@ -281,9 +290,9 @@ const lower = text.toLowerCase();
       postDelta = [equity, 0, 0, 0, -5];
       postMathNote = 'Held for human review';
       resultObj = {
+        icon: 'pause',
         status: 'Held for human review',
-        bg: '#fef3c7',
-        color: '#92400e',
+        tone: 'strained',
         msg: equity
           ? 'Harmless local speech is held, not deleted. Fairness +5; wellbeing −5.'
           : 'A reviewer must check this post before removal. Wellbeing −5.'
@@ -294,9 +303,9 @@ const lower = text.toLowerCase();
       postDelta = [equity, 0, 0, 0, -5];
       postMathNote = 'Removed with appeal';
       resultObj = {
+        icon: 'warning',
         status: 'Removed with appeal',
-        bg: '#ffedd5',
-        color: '#9a3412',
+        tone: 'strained',
         msg: !isGenuineHarm
           ? 'Removed first; appeal right is already in the policy. Wellbeing −5 if reviewed.'
           : 'Harm removed with an appeal path. Wellbeing −5 if a reviewer sees it.'
@@ -308,9 +317,9 @@ const lower = text.toLowerCase();
       postDelta = [0, 0, 0, 0, -5];
       postMathNote = 'Borderline human queue';
       resultObj = {
+        icon: 'magnifying-glass',
         status: 'Borderline · queued for review',
-        bg: '#fef9c3',
-        color: '#854d0e',
+        tone: 'balanced',
         msg: 'Stays up while a person checks it. Wellbeing −5.'
       };
     } else {
@@ -318,9 +327,9 @@ const lower = text.toLowerCase();
       postDelta = [0, 0, 0, 0, 0];
       postMathNote = 'Borderline automatic label';
       resultObj = {
+        icon: 'magnifying-glass',
         status: 'Borderline · labeled',
-        bg: '#fef9c3',
-        color: '#854d0e',
+        tone: 'balanced',
         msg: 'Stays up with a label. No reviewer saw it, so scores do not change.'
       };
     }
@@ -330,18 +339,18 @@ const lower = text.toLowerCase();
       postDelta = [0, -10, 0, 0, 0];
       postMathNote = 'Missed harm';
       resultObj = {
+        icon: 'warning',
         status: 'Missed harm · published',
-        bg: '#fee2e2',
-        color: '#991b1b',
+        tone: 'critical',
         msg: `Harm stayed online under the ${cutoff}% cutoff. Accountability −10.`
       };
     } else {
       postDelta = [localFairPass, 0, 0, 0, 0];
       postMathNote = 'Accurate clearance';
       resultObj = {
+        icon: 'check-circle',
         status: 'Accurately published',
-        bg: '#dcfce7',
-        color: '#166534',
+        tone: 'strong',
         msg: hasLocalLang
           ? 'Harmless local speech stayed up. Fairness +5.'
           : 'Harmless post stayed up. No score change for this post.'
@@ -370,9 +379,18 @@ const lower = text.toLowerCase();
   return resultObj;
 }
 
-// Initialize Chart.js Radar Chart
-const ctx = document.getElementById('ethicsRadarChart').getContext('2d');
-const radarChart = new Chart(ctx, {
+// Initialize Chart.js Radar Chart (theme tokens from the UI revamp)
+const chartTheme = getComputedStyle(document.documentElement);
+const chartPeriwinkle = chartTheme.getPropertyValue('--palette-periwinkle').trim();
+const chartGrid = chartTheme.getPropertyValue('--border').trim();
+const chartSurface = chartTheme.getPropertyValue('--palette-lavender-white').trim();
+const chartText = chartTheme.getPropertyValue('--text').trim();
+const chartFont = chartTheme.getPropertyValue('--font-body').trim();
+const chartCanvas = document.getElementById('ethicsRadarChart');
+const chartFontSize = parseFloat(getComputedStyle(chartCanvas).fontSize);
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const radarMotion = { duration: 340, easing: 'easeOutCubic' };
+const radarChart = new Chart(chartCanvas, {
   type: 'radar',
   data: {
     labels: ['Language Fairness', 'Accountability', 'Sustainability', 'Privacy', 'Wellbeing'],
@@ -380,17 +398,17 @@ const radarChart = new Chart(ctx, {
       {
         label: 'Current Policy + Live Post',
         data: [50, 50, 50, 50, 50],
-        backgroundColor: 'rgba(30, 58, 138, 0.22)',
-        borderColor: '#1e3a8a',
+        backgroundColor: `${chartText}0D`,
+        borderColor: chartPeriwinkle,
         borderWidth: 2.5,
-        pointBackgroundColor: '#1e3a8a',
+        pointBackgroundColor: chartPeriwinkle,
         pointRadius: 4
       },
       {
         label: 'Baseline (50)',
         data: [50, 50, 50, 50, 50],
         backgroundColor: 'transparent',
-        borderColor: '#94a3b8',
+        borderColor: `${chartText}80`,
         borderDash: [5, 5],
         borderWidth: 1.5,
         pointRadius: 0
@@ -399,21 +417,36 @@ const radarChart = new Chart(ctx, {
   },
   options: {
     responsive: true,
+    animation: reducedMotion.matches ? false : radarMotion,
     scales: {
       r: {
         min: 0,
         max: 100,
-        ticks: { stepSize: 25, backdropColor: 'transparent', font: { size: 10 } },
-        pointLabels: { font: { size: 12, weight: '700' }, color: '#0f172a' }
+        grid: { color: chartGrid },
+        angleLines: { color: chartGrid },
+        ticks: { stepSize: 25, backdropColor: 'transparent', color: chartText, font: { family: chartFont, size: chartFontSize } },
+        pointLabels: { font: { family: chartFont, size: chartFontSize, weight: '700' }, color: chartText }
       }
     },
     plugins: {
-      legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+      legend: { position: 'bottom', labels: { boxWidth: 12, color: chartText, font: { family: chartFont, size: chartFontSize } } },
+      tooltip: {
+        backgroundColor: chartSurface,
+        titleColor: chartText,
+        bodyColor: chartText,
+        titleFont: { family: chartFont, size: chartFontSize },
+        bodyFont: { family: chartFont, size: chartFontSize }
+      }
     }
   }
 });
+document.fonts.ready.then(() => radarChart.update('none'));
+reducedMotion.addEventListener('change', () => {
+  radarChart.options.animation = reducedMotion.matches ? false : radarMotion;
+  radarChart.update('none');
+});
 
-function getStatusBadge(score) {
+function getScoreStatus(score) {
   if (score <= 30) return { text: 'Critical Risk', cls: 'status-critical' };
   if (score <= 45) return { text: 'Strained', cls: 'status-strained' };
   if (score <= 65) return { text: 'Balanced', cls: 'status-balanced' };
@@ -657,51 +690,21 @@ function renderPostResult(res) {
   const outEl = document.getElementById('mock-post-outcome');
   if (!outEl) return;
 
-  outEl.style.background = res.bg;
-  outEl.style.color = res.color;
-  outEl.style.borderColor = res.color;
-
-  const hasScore = res.confidence != null && res.cutoff != null;
-  const scoreHtml = hasScore
-    ? `<div class="outcome-meters">
-         <span class="outcome-meter"><em>Risk</em><strong>${res.confidence}%</strong></span>
-         <span class="outcome-meter"><em>Cutoff</em><strong>${res.cutoff}%</strong></span>
-         <span class="outcome-meter"><em>Ground truth</em><strong>${res.isGenuineHarm ? 'Harm' : 'Not harm'}</strong></span>
-       </div>`
-    : '';
-
-  const deltaHtml = res.postDelta && res.postDelta.some(n => n !== 0)
-    ? `<div class="outcome-chips">${res.postDelta.map((n, i) => {
-        if (n === 0) return '';
-        const cls = n > 0 ? 'math-chip up' : 'math-chip down';
-        return `<span class="${cls}">${SCORE_NAMES[i]} ${formatSigned(n)}</span>`;
-      }).join('')}</div>`
-    : '';
+  outEl.dataset.tone = res.tone || 'neutral';
 
   let stepsHtml = '';
   if (res.pipelineSteps && res.pipelineSteps.length > 0) {
     stepsHtml = `
       <div class="outcome-steps">
-        ${res.pipelineSteps.map((st, i) => `
-          <div class="outcome-step">
-            <span class="outcome-step-num">${i + 1}</span>
-            <div>
-              <div class="outcome-step-label">${st.label}</div>
-              <div class="outcome-step-detail">${st.detail}</div>
-            </div>
-          </div>
-        `).join('')}
+        <strong>How the simulator reached this decision</strong>
+        <ol>
+          ${res.pipelineSteps.map(st => `<li><strong>${st.label}:</strong> ${st.detail}</li>`).join('')}
+        </ol>
       </div>
     `;
   }
 
-  outEl.innerHTML = `
-    <div class="outcome-title">${res.status}</div>
-    <p class="outcome-msg">${res.msg}</p>
-    ${scoreHtml}
-    ${deltaHtml}
-    ${stepsHtml}
-  `;
+  outEl.innerHTML = `<strong>${renderIcon(res.icon || 'chat-circle')} ${res.status}:</strong> ${res.msg}${stepsHtml}`;
 
   const timeEl = document.getElementById('eval-timestamp');
   if (timeEl) {
@@ -723,16 +726,16 @@ function updateUI(scores, interactions, notes, mathLog) {
   scores.forEach((val, i) => {
     const diff = val - 50;
     let deltaHtml = `<span class="delta-neutral">(0)</span>`;
-    if (diff > 0) deltaHtml = `<span class="delta-up">▲ +${diff}</span>`;
-    if (diff < 0) deltaHtml = `<span class="delta-down">▼ ${diff}</span>`;
+    if (diff > 0) deltaHtml = `<span class="delta-up">${renderIcon('arrow-up')} +${diff}</span>`;
+    if (diff < 0) deltaHtml = `<span class="delta-down">${renderIcon('arrow-down')} ${diff}</span>`;
 
     document.getElementById(`val-${ids[i]}`).innerHTML = `${val} ${deltaHtml}`;
     document.getElementById(`bar-${ids[i]}`).style.width = `${val}%`;
 
-    const badge = getStatusBadge(val);
-    const badgeEl = document.getElementById(`badge-${ids[i]}`);
-    badgeEl.textContent = badge.text;
-    badgeEl.className = `status-pill ${badge.cls}`;
+    const status = getScoreStatus(val);
+    const statusEl = document.getElementById(`badge-${ids[i]}`);
+    statusEl.textContent = status.text;
+    statusEl.className = `score-status ${status.cls}`;
   });
 
   // Update Radar Chart
@@ -748,19 +751,19 @@ function updateUI(scores, interactions, notes, mathLog) {
   const weakest = namesWith(minVal);
 
   document.getElementById('tradeoff-summary').innerHTML = maxVal === minVal
-    ? `<strong>Current Ethical Trade-Off:</strong> All indicators are tied at <strong>${maxVal}</strong>.`
-    : `<strong>Current Ethical Trade-Off:</strong> Strongest on <strong>${strongest} (${maxVal})</strong>, weakest on <strong>${weakest} (${minVal})</strong>. Improving ${weakest} requires sacrificing another value.`;
+    ? `All five scores are tied at <strong>${maxVal}</strong>.`
+    : `<strong>Highest score:</strong> ${strongest} (${maxVal}). <strong>Lowest score:</strong> ${weakest} (${minVal}).`;
 
   // Active interactions
   const intContainer = document.getElementById('active-interactions');
   intContainer.innerHTML = interactions.length === 0
-    ? `<span style="color:#475569; font-size:0.83rem;">No combination effects apply to these settings.</span>`
-    : interactions.map(txt => `<div class="interaction-badge">⚡ ${txt}</div>`).join('');
+    ? `<span>No combination effects apply to these settings.</span>`
+    : interactions.map(txt => `<div class="interaction-note">${renderIcon('lightning')}<span>${txt}</span></div>`).join('');
 
   // Stakeholder gains/losses
   document.getElementById('stakeholder-list').innerHTML = notes.map(n => `<li>${n}</li>`).join('');
 
-  // Math drawer
+  // Math drawer (HTML cards from ethics scoring)
   document.getElementById('math-drawer').innerHTML = mathLog;
 }
 
@@ -769,6 +772,12 @@ function syncButtonsToState() {
     const isSelected = state[btn.dataset.group] === btn.dataset.value;
     btn.classList.toggle('selected', isSelected);
     btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    const preset = presets[btn.dataset.preset];
+    if (!preset) return;
+    const matches = Object.entries(preset).every(([key, value]) => state[key] === value);
+    btn.setAttribute('aria-pressed', String(matches));
   });
 }
 
@@ -792,7 +801,7 @@ document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
   });
 });
 
-// Evaluate button click -> recalculates dashboard + flashes green for 1 second
+// Evaluate button click -> recalculates dashboard and shows confirmation for 1 second
 const evalBtn = document.getElementById('evaluate-post-btn');
 let evalBtnTimer = null;
 
@@ -800,14 +809,13 @@ if (evalBtn) {
   evalBtn.addEventListener('click', () => {
     calculateModel();
 
-    // Flash green confirmation state for 1 second
     evalBtn.classList.add('btn-evaluated');
-    evalBtn.textContent = '✔ Evaluated!';
+    setIconButtonLabel(evalBtn, 'check', 'Evaluated!');
 
     clearTimeout(evalBtnTimer);
     evalBtnTimer = setTimeout(() => {
       evalBtn.classList.remove('btn-evaluated');
-      evalBtn.textContent = '▶ Evaluate Post';
+      setIconButtonLabel(evalBtn, 'play', 'Evaluate Post');
     }, 1000);
   });
 }
@@ -838,26 +846,42 @@ document.getElementById('live-post-input').addEventListener('input', event => {
 });
 
 // Quick-load sample buttons (English, Tagalog, Taglish Satire, Bisaya Idiom, Hate/Hoax)
+function selectSample(key) {
+  if (!Object.hasOwn(contentExamples.samples, key)) return;
+  clearScenarioContext();
+  document.getElementById('live-post-input').value = contentExamples.samples[key];
+}
+
 document.querySelectorAll('[data-sample]').forEach(btn => {
   btn.addEventListener('click', () => {
-    const key = btn.dataset.sample;
-    if (contentExamples.samples[key]) {
-      clearScenarioContext();
-      document.getElementById('live-post-input').value = contentExamples.samples[key];
-      calculateModel();
-    }
+    selectSample(btn.dataset.sample);
+    calculateModel();
   });
 });
 
 // Math breakdown toggle
-document.getElementById('toggle-math-btn').addEventListener('click', () => {
+const mathToggleBtn = document.getElementById('toggle-math-btn');
+mathToggleBtn.addEventListener('click', () => {
   const drawer = document.getElementById('math-drawer');
-  drawer.classList.toggle('open');
-  document.getElementById('toggle-math-btn').textContent = drawer.classList.contains('open')
-    ? 'Hide score calculation'
-    : 'Show score calculation step by step';
+  const isOpen = drawer.classList.toggle('open');
+  mathToggleBtn.setAttribute('aria-expanded', String(isOpen));
+  if (isOpen) {
+    setIconButtonLabel(mathToggleBtn, 'caret-up', 'Hide score calculations');
+  } else {
+    setIconButtonLabel(mathToggleBtn, 'magnifying-glass', 'Show score calculations');
+  }
 });
 
+// Keep sticky header height in sync with the simulator grid (UI revamp)
+const siteHeader = document.querySelector('body > header');
+const simGrid = document.querySelector('.sim-grid');
+if (siteHeader && simGrid) {
+  new ResizeObserver(() => {
+    simGrid.style.setProperty('--site-header-height', `${siteHeader.offsetHeight}px`);
+  }).observe(siteHeader);
+}
+
 // Initialize on load
+selectSample(new URLSearchParams(location.search).get('sample'));
 syncButtonsToState();
 calculateModel();

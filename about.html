@@ -4,71 +4,109 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>References &amp; AI Use | Content Moderation Ethics</title>
-  <link rel="stylesheet" href="css_style.css" />
+  <link rel="icon" type="image/png" href="assets/images/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inclusive+Sans:ital,wght@0,300..700;1,300..700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/site.css?v=phosphor-2.1.1" />
+  <script src="assets/js/navigation.js" defer></script>
 </head>
 <body>
   <header>
     <h1>Content Moderation Ethics Simulator</h1>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="simulator.html">Simulator</a>
-      <a href="model.html">How the Model Works</a>
-      <a href="about.html" class="active">References &amp; AI Use</a>
+    <button type="button" class="nav-toggle" aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false" hidden>
+      <svg class="nav-toggle-menu" width="24" height="24" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+        <path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/>
+      </svg>
+      <svg class="nav-toggle-close" width="24" height="24" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+        <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/>
+      </svg>
+    </button>
+    <nav id="site-navigation" aria-label="Primary">
+      <a href="index.html" class="icon-label">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/>
+        </svg>
+        Home
+      </a>
+      <a href="simulator.html" class="icon-label">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/>
+        </svg>
+        Simulator
+      </a>
+      <a href="model.html" class="icon-label">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/>
+        </svg>
+        How the Model Works
+      </a>
+      <a href="about.html" class="icon-label active" aria-current="page">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/>
+        </svg>
+        References &amp; AI Use
+      </a>
     </nav>
   </header>
 
-  <main>
-    <section class="card">
+  <main class="content-grid references-grid">
+    <section class="references-list">
       <h2>References</h2>
-      <ul style="padding-left:1.5rem;">
-        <li>Association for Computing Machinery. (2018). <em>ACM Code of Ethics and Professional Conduct</em>. https://www.acm.org/code-of-ethics</li>
-        <li>Association for Computing Machinery &amp; IEEE Computer Society. (1999). <em>Software engineering code of ethics and professional practice</em>. https://www.acm.org/code-of-ethics/software-engineering-code</li>
-        <li>Gillespie, T. (2023). The fact of content moderation; or, let’s not solve the platforms’ problems for them. <em>Media and Communication</em>, 11(2), 406–409. https://doi.org/10.17645/mac.v11i2.6610</li>
-        <li>Gorwa, R., Binns, R., &amp; Katzenbach, C. (2020). Algorithmic content moderation: Technical and political challenges in the automation of platform governance. <em>Big Data &amp; Society</em>, 7(1). https://doi.org/10.1177/2053951720920686</li>
-        <li>National Privacy Commission. (2012). <em>Data Privacy Act of 2012 (Republic Act No. 10173)</em>. https://privacy.gov.ph/data-privacy-act/</li>
-        <li>Strubell, E., Ganesh, A., &amp; McCallum, A. (2019). Energy and policy considerations for deep learning in NLP. In <em>Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics</em> (pp. 3645–3650). Association for Computational Linguistics. https://aclanthology.org/P19-1355/</li>
-        <li>UNESCO. (2021). <em>Recommendation on the ethics of artificial intelligence</em>. https://www.unesco.org/en/artificial-intelligence/recommendation-ethics</li>
+      <ul>
+        <li>Association for Computing Machinery. (2018). <a class="text-link" href="https://www.acm.org/code-of-ethics"><em>ACM Code of Ethics and Professional Conduct</em></a>.</li>
+        <li>Association for Computing Machinery &amp; IEEE Computer Society. (1999). <a class="text-link" href="https://www.acm.org/code-of-ethics/software-engineering-code"><em>Software engineering code of ethics and professional practice</em></a>.</li>
+        <li>Gillespie, T. (2023). The fact of content moderation; or, let’s not solve the platforms’ problems for them. <em>Media and Communication</em>, 11(2), 406–409. <a class="text-link" href="https://doi.org/10.17645/mac.v11i2.6610">https://doi.org/10.17645/mac.v11i2.6610</a></li>
+        <li>Gorwa, R., Binns, R., &amp; Katzenbach, C. (2020). Algorithmic content moderation: Technical and political challenges in the automation of platform governance. <em>Big Data &amp; Society</em>, 7(1). <a class="text-link" href="https://doi.org/10.1177/2053951720920686">https://doi.org/10.1177/2053951720920686</a></li>
+        <li>National Privacy Commission. (2012). <a class="text-link" href="https://privacy.gov.ph/data-privacy-act/"><em>Data Privacy Act of 2012 (Republic Act No. 10173)</em></a>.</li>
+        <li>Strubell, E., Ganesh, A., &amp; McCallum, A. (2019). Energy and policy considerations for deep learning in NLP. In <em>Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics</em> (pp. 3645–3650). Association for Computational Linguistics. <a class="text-link" href="https://aclanthology.org/P19-1355/">https://aclanthology.org/P19-1355/</a></li>
+        <li>UNESCO. (2021). <a class="text-link" href="https://www.unesco.org/en/artificial-intelligence/recommendation-ethics"><em>Recommendation on the ethics of artificial intelligence</em></a>.</li>
       </ul>
     </section>
 
-    <section class="card">
-      <h2>Generative AI Use Disclosure</h2>
-      <p>In accordance with IS 201 guidelines, generative AI tools were used to assist with brainstorming scenario variables, structuring HTML/CSS boilerplates, and debugging JavaScript event listeners. All ethical rules, interaction justifications, literature citations, and numerical balance validations were authored, verified, and tested independently by our group members.</p>
-    </section>
+    <div class="content-sidebar references-sidebar">
+      <section class="card">
+        <h2>Generative AI Use Disclosure</h2>
+        <p>In accordance with IS 201 guidelines, generative AI tools were used to assist with brainstorming scenario variables, structuring HTML/CSS boilerplates, and debugging JavaScript event listeners. All ethical rules, interaction justifications, literature citations, and numerical balance validations were authored, verified, and tested independently by our group members.</p>
+      </section>
 
-    <section class="card">
-      <h2>Group Member Contributions</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Member Name</th>
-            <th>Role &amp; Responsibilities</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Bigtas, Khalil Shamir</td>
-            <td>Contributions:</td>
-          </tr>
-          <tr>
-            <td>Curato, Avelino</td>
-            <td>Contributions:</td>
-          </tr>
-          <tr>
-            <td>Edora, Maria Alena</td>
-            <td>Contributions:</td>
-          </tr>
-          <tr>
-            <td>Guiamlod, Nasser</td>
-            <td>Contributions:</td>
-          </tr>
-          <tr>
-            <td>Jimenez, Christoper Marlo</td>
-            <td>Contributions:</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
+      <section class="card">
+        <h2>Group Member Contributions</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Member Name</th>
+              <th>Role &amp; Responsibilities</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Bigtas, Khalil Shamir</td>
+              <td>Contributions:</td>
+            </tr>
+            <tr>
+              <td>Curato, Avelino</td>
+              <td>Contributions:</td>
+            </tr>
+            <tr>
+              <td>Edora, Maria Alena</td>
+              <td>Contributions:</td>
+            </tr>
+            <tr>
+              <td>Guiamlod, Nasser</td>
+              <td>Contributions:</td>
+            </tr>
+            <tr>
+              <td>Jimenez, Christoper Marlo</td>
+              <td>Contributions:</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
   </main>
 </body>
 </html>

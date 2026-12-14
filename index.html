@@ -4,61 +4,111 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Home | Content Moderation Ethics Simulator</title>
-  <link rel="stylesheet" href="css_style.css" />
+  <link rel="icon" type="image/png" href="assets/images/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inclusive+Sans:ital,wght@0,300..700;1,300..700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/site.css?v=phosphor-2.1.1" />
+  <script src="assets/js/navigation.js" defer></script>
 </head>
 <body>
   <header>
     <h1>Content Moderation Ethics Simulator</h1>
-    <nav>
-      <a href="index.html" class="active">Home</a>
-      <a href="simulator.html">Simulator</a>
-      <a href="model.html">How the Model Works</a>
-      <a href="about.html">References &amp; AI Use</a>
+    <button type="button" class="nav-toggle" aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false" hidden>
+      <svg class="nav-toggle-menu" width="24" height="24" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+        <path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/>
+      </svg>
+      <svg class="nav-toggle-close" width="24" height="24" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+        <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/>
+      </svg>
+    </button>
+    <nav id="site-navigation" aria-label="Primary">
+      <a href="index.html" class="icon-label active" aria-current="page">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/>
+        </svg>
+        Home
+      </a>
+      <a href="simulator.html" class="icon-label">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/>
+        </svg>
+        Simulator
+      </a>
+      <a href="model.html" class="icon-label">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/>
+        </svg>
+        How the Model Works
+      </a>
+      <a href="about.html" class="icon-label">
+        <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/>
+        </svg>
+        References &amp; AI Use
+      </a>
     </nav>
   </header>
 
-  <main>
-    <section class="card">
-      <h2>Guiding Question</h2>
-      <p><em>"How can technological decisions be modeled to demonstrate their consequences for equity, governance, and sustainability?"</em></p>
-      <a href="simulator.html" class="cta-btn">Launch the Simulator →</a>
-    </section>
+  <main class="content-grid home-grid">
+    <div class="content-sidebar">
+      <section class="card home-question">
+        <h2>Guiding Question</h2>
+        <p><em>How can technological decisions be modeled to demonstrate their consequences for equity, governance, and sustainability?</em></p>
+        <a href="simulator.html" class="cta-btn icon-label">
+          Launch the Simulator
+          <svg class="ui-icon" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/>
+          </svg>
+        </a>
+      </section>
 
-    <section class="card">
-      <h2>Our Group: Mga Alagad ni Turing</h2>
-      <p>IS 201 Final Project, University of the Philippines Open University</p>
-      <ul>
-        <li>Khalil Shamir Bigtas</li>
-        <li>Avelino Curato</li>
-        <li>Maria Alena Edora</li>
-        <li>Nasser Guiamlod</li>
-        <li>Christoper Marlo Jimenez</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>The Scenario: AI Content Moderation</h2>
-      <p>Social media platforms rely on automated AI pipelines to detect hate speech, misinformation, and harmful content at scale. Yet what appears to be a purely technical optimization problem creates profound ethical dilemmas—especially in multilingual societies like the Philippines, where Tagalog, Taglish, regional dialects, and local political satire are frequently misclassified by Western-trained models.</p>
-      <br />
-      <h3>Key Stakeholders</h3>
-      <ul style="padding-left:1.5rem; margin-top:0.5rem;">
-        <li><strong>Everyday Platform Users:</strong> Seek safety from online harm without having legitimate speech wrongfully censored or personal data harvested.</li>
-        <li><strong>Communities, Society &amp; Environment:</strong> Regional-language and marginalized communities (Tagalog, Taglish, Bisaya, community-created slang) who are disproportionately hit by false-positive takedowns, plus the general public, democratic society, and the environment affected by moderation at scale.</li>
-        <li><strong>Human Content Moderators:</strong> Trust-and-safety workers who review escalated content and face psychological trauma and burnout.</li>
-        <li><strong>Platform Engineers &amp; Governance Teams:</strong> Bound by professional codes (ACM/IEEE-CS) to balance public safety, due process, and ecological costs.</li>
-        <li><strong>Government Institutions:</strong> Lawmakers, regulators such as the National Privacy Commission, courts, and law enforcement who set and enforce legal duties on platforms, including data protection under RA 10173, transparency, and appeals. They can strengthen accountability, but may also pressure platforms to over-remove political speech.</li>
-        <li><strong>Platform Owners &amp; Management:</strong> The decision-makers who choose how much to automate and how much to invest in review, localization, and transparency. They balance profit, legal compliance, brand reputation, and user trust against the costs of doing moderation more ethically.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>Group Presentation Video (10–12 Minutes)</h2>
-      <p>Watch our walkthrough of the ethical problem, rule-based model, live simulation trade-offs, and course concept applications.</p>
-      <div class="video-wrapper">
+      <section class="card">
+        <h2>Group Presentation Video (10–12 Minutes)</h2>
+        <p>Watch our walkthrough of the ethical problem, rule-based model, live simulation trade-offs, and course concept applications.</p>
         <!-- Replace YOUR_YOUTUBE_VIDEO_ID once uploaded -->
-        <iframe src="https://www.youtube.com/embed/YOUR_YOUTUBE_VIDEO_ID" title="IS 201 Ethics Simulator Presentation" allowfullscreen></iframe>
-      </div>
-    </section>
+        <iframe class="presentation-video" src="https://www.youtube.com/embed/YOUR_YOUTUBE_VIDEO_ID" title="IS 201 Ethics Simulator Presentation" loading="lazy" allowfullscreen></iframe>
+
+        <section class="presentation-example">
+          <h3>Try a Taglish example</h3>
+          <p>A commuter calls EDSA traffic “efficient” after sitting in it for two hours. Switch between English-Only and Localized datasets to see how the same post is scored.</p>
+          <p>Starting from the Balanced preset, that switch raises the simulator’s language-fairness score from <strong>50 to 80</strong>.</p>
+          <a class="text-link" href="simulator.html?sample=satire#post-tester">Open the example in the Simulator</a>
+        </section>
+      </section>
+    </div>
+
+    <div class="home-overview">
+      <section class="home-scenario">
+        <h2>The Scenario: AI Content Moderation</h2>
+        <p>Social media platforms rely on automated AI pipelines to detect hate speech, misinformation, and harmful content at scale.</p>
+        <p>Yet what appears to be a purely technical optimization problem creates profound ethical dilemmas—especially in multilingual societies like the Philippines, where Tagalog, Taglish, regional dialects, and local political satire are frequently misclassified by Western-trained models.</p>
+        <h3>Key Stakeholders</h3>
+        <ul>
+          <li><strong>Everyday Platform Users:</strong> Seek safety from online harm without having legitimate speech wrongfully censored or personal data harvested.</li>
+          <li><strong>Communities, Society &amp; Environment:</strong> Regional-language and marginalized communities (Tagalog, Taglish, Bisaya, community-created slang) who are disproportionately hit by false-positive takedowns, plus the general public, democratic society, and the environment affected by moderation at scale.</li>
+          <li><strong>Human Content Moderators:</strong> Trust-and-safety workers who review escalated content and face psychological trauma and burnout.</li>
+          <li><strong>Platform Engineers &amp; Governance Teams:</strong> Bound by professional codes (ACM/IEEE-CS) to balance public safety, due process, and ecological costs.</li>
+          <li><strong>Government Institutions:</strong> Lawmakers, regulators such as the National Privacy Commission, courts, and law enforcement who set and enforce legal duties on platforms, including data protection under RA 10173, transparency, and appeals. They can strengthen accountability, but may also pressure platforms to over-remove political speech.</li>
+          <li><strong>Platform Owners &amp; Management:</strong> The decision-makers who choose how much to automate and how much to invest in review, localization, and transparency. They balance profit, legal compliance, brand reputation, and user trust against the costs of doing moderation more ethically.</li>
+        </ul>
+      </section>
+
+      <section class="home-group">
+        <h2>Our Group: Mga Alagad ni Turing</h2>
+        <p>IS 201 Final Project, University of the Philippines Open University</p>
+        <ul>
+          <li>Khalil Shamir Bigtas</li>
+          <li>Avelino Curato</li>
+          <li>Maria Alena Edora</li>
+          <li>Nasser Guiamlod</li>
+          <li>Christoper Marlo Jimenez</li>
+        </ul>
+      </section>
+    </div>
   </main>
 </body>
 </html>
