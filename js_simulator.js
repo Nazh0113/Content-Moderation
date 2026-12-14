@@ -598,35 +598,49 @@ function calculateModel() {
 
   // Stakeholder notes follow the same indicator meanings as the score rules.
   if (state.dataset === 'localized') {
-    tradeOffNotes.push("✔ Tagalog, Bisaya, and Taglish speakers face fewer false bans. Curating that data is labor, so it does not lower the energy score.");
+    tradeOffNotes.push("✔ Tagalog, Bisaya, and Taglish speakers face fewer false bans. Curating that data is labor, so it does not lower the energy score (UNESCO, 2021).");
   } else {
-    tradeOffNotes.push("✖ English-only training raises false bans of Tagalog, Bisaya, Taglish, jokes, and everyday speech.");
+    tradeOffNotes.push("✖ English-only training raises false bans of Tagalog, Bisaya, Taglish, jokes, and everyday speech (UNESCO, 2021).");
   }
 
   if (state.model === 'regex') {
-    tradeOffNotes.push("✔ Keyword matching is cheap, inspectable, and processes text only. It cannot tell a joke from a threat.");
+    tradeOffNotes.push("✔ Engineers and auditors gain explainability: banned-word rules are easier to inspect than opaque model scores (UNESCO, 2021). Keyword matching still cannot tell a joke from a threat.");
   } else if (state.model === 'llm') {
-    tradeOffNotes.push("✖ The heavy model uses much more electricity and water, and it also processes images and audio.");
+    tradeOffNotes.push("✖ Higher energy and cooling demand from the heavy model shifts environmental cost onto communities and future users (Strubell et al., 2019; UNESCO, 2021).");
+  }
+
+  if (state.model === 'llm' && state.dataset === 'western') {
+    tradeOffNotes.push("✖ Non-English and regional-language users are disproportionately misclassified when training data underrepresents Philippine languages (UNESCO, 2021).");
   }
 
   if (state.threshold === 'strict') {
     tradeOffNotes.push("✖ A 60% cutoff false-bans more ambiguous local speech. Reviewer workload grows only when humans still see the queue.");
   } else if (state.threshold === 'permissive') {
-    tradeOffNotes.push("✔ A 95% cutoff lets more local speech stand. More real harm stays up, and that missed duty lowers accountability.");
+    tradeOffNotes.push("✖ People targeted by hate or hoaxes lose protection when real harm stays online under a high cutoff (Association for Computing Machinery [ACM], 2018). Local speech may stand more often, but missed harm still lowers accountability.");
   }
 
   if (state.oversight === 'auto') {
     tradeOffNotes.push("✔ Reviewers are spared the queue. Users have no appeal when a ban is wrong.");
   } else if (state.oversight === 'preremoval') {
-    tradeOffNotes.push("✔ A person checks context before deletion. Those reviewers see more disturbing posts.");
+    tradeOffNotes.push("✔ Reviewers protect the public interest before a post is deleted, even when speed or management pressure pushes for instant takedown (ACM & IEEE Computer Society, 1999).");
+    tradeOffNotes.push("✖ Trust-and-safety workers absorb psychological load; responsible practice means not treating that harm as free (ACM, 2018).");
   } else {
     tradeOffNotes.push("✔ Users can appeal a removal. Reviewers see the posts that are disputed, not every post.");
+    tradeOffNotes.push("✖ Trust-and-safety workers absorb psychological load when appeals reach them; responsible practice means not treating that harm as free (ACM, 2018).");
+  }
+
+  if (state.oversight === 'auto' && postResult && postResult.isGenuineHarm === false && postResult.decision === 'remove') {
+    tradeOffNotes.push("✖ Users lose a meaningful chance to contest a ban. Automating the removal does not remove the platform's duty to people affected (ACM, 2018).");
+  }
+
+  if (state.threshold === 'strict' && state.oversight === 'auto') {
+    tradeOffNotes.push("✖ Aggressive auto-takedowns with no appeal raise a duty-of-care concern: high-impact automation can harm users before oversight catches mistakes (ACM, 2018).");
   }
 
   if (state.profiling === 'graph') {
-    tradeOffNotes.push("✖ Friend-graph scanning breaks data minimization under RA 10173. It does not make local languages fairer.");
+    tradeOffNotes.push("✖ Users lose meaningful consent and control when their network is scanned for a purpose they never clearly agreed to (National Privacy Commission, 2012). Friend-graph scanning also breaks data minimization under RA 10173.");
   } else {
-    tradeOffNotes.push("✔ Only the post itself is analyzed. That is the stronger data-minimization choice.");
+    tradeOffNotes.push("✔ Data subjects gain proportionality: only the post needed for the decision is processed (National Privacy Commission, 2012).");
   }
 
   updateUI(scores, activeInteractions, tradeOffNotes, mathLog);
