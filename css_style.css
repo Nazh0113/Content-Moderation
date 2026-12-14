@@ -273,10 +273,99 @@ main li:last-child { margin-bottom: 0; }
 }
 .mock-outcome {
   font-size: 0.85rem;
-  padding: 0.65rem 0.8rem;
-  border-radius: 6px;
+  padding: 0.75rem 0.85rem;
+  border-radius: 8px;
   font-weight: 500;
   line-height: 1.45;
+  border: 1px solid transparent;
+}
+.outcome-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.25rem;
+}
+.outcome-msg {
+  margin: 0 0 0.55rem 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  opacity: 0.92;
+}
+.outcome-meters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+}
+.outcome-meter {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 6px;
+  padding: 0.3rem 0.35rem;
+  text-align: center;
+  min-width: 0;
+}
+.outcome-meter em {
+  display: block;
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.75;
+}
+.outcome-meter strong {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+.outcome-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.55rem;
+}
+.outcome-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(15, 23, 42, 0.12);
+}
+.outcome-step {
+  display: grid;
+  grid-template-columns: 1.35rem 1fr;
+  gap: 0.45rem;
+  align-items: start;
+}
+.outcome-step-num {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.12);
+  color: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.05rem;
+}
+.outcome-step-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.75;
+}
+.outcome-step-detail {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+@media (max-width: 640px) {
+  .outcome-meters { grid-template-columns: 1fr; }
 }
 
 .random-post-btn {

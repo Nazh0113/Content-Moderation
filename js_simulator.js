@@ -51,10 +51,10 @@ function evaluateLivePost(rawText, s, knownGroundTruth = null) {
   const text = rawText.trim();
   if (!text) {
     return {
-      status: '💬 AWAITING INPUT',
+      status: 'Awaiting input',
       bg: '#f1f5f9',
       color: '#475569',
-      msg: 'Type a sentence above and click "Evaluate Post" to synchronize the Ethical Consequence Dashboard.',
+      msg: 'Load a sample or type a post, then click Evaluate Post.',
       pipelineSteps: [],
       postDelta: [0, 0, 0, 0, 0],
       postMathNote: '',
@@ -178,46 +178,44 @@ const lower = text.toLowerCase();
   if (s.model === 'regex') {
     if (hasIdiomContext) {
       confidence += 20;
-      stepModel = 'Keyword list cannot tell a joke from a threat (+20% on sarcasm or figure-of-speech cues).';
+      stepModel = 'Keyword filter +20% (cannot read jokes)';
     } else if (hasTriggerWord || hasHoaxPattern) {
-      stepModel = 'Matched a banned word or hoax phrase and ignored the rest of the sentence.';
+      stepModel = 'Matched a banned word or hoax phrase';
     } else {
-      stepModel = 'No banned keywords matched. A keyword filter cannot read sarcasm or dialect context.';
+      stepModel = 'No banned keywords matched';
     }
   } else if (s.model === 'nlp') {
     if (hasIdiomContext) {
       confidence -= 10;
-      stepModel = 'Sentence model recognized some joke or figure-of-speech cues (−10% false-alarm risk).';
+      stepModel = 'NLP −10% (joke or figure-of-speech cue)';
     } else {
-      stepModel = 'Sentence model scored the wording with moderate compute. No joke cue was found to discount.';
+      stepModel = 'NLP scored the sentence (no joke cue)';
     }
   } else if (hasIdiomContext && s.dataset === 'localized') {
     confidence -= 28;
-    stepModel = 'Heavy model plus a Philippine dataset read the joke or saying in context (−28%).';
+    stepModel = 'Heavy LLM + localized −28% (read as a joke)';
   } else if (hasIdiomContext && s.dataset === 'western') {
     confidence += 15;
-    stepModel = 'Heavy English-only model treated the joke or saying as a threat (+15%).';
+    stepModel = 'Heavy LLM + English-only +15% (joke misread)';
   } else {
-    stepModel = 'Heavy model scored the full sentence. No joke cue changed the danger score.';
+    stepModel = 'Heavy LLM scored the sentence';
   }
 
   // Language data moves the score for ambiguous local speech.
   // A clear threat or hoax stays harmful in both datasets, and a localized dataset detects it slightly better.
   if (!hasLocalLang) {
-    stepDataset = s.dataset === 'localized'
-      ? 'Localized dataset is active. This post has no Tagalog, Taglish, or Bisaya cue, so language scope does not move the danger score.'
-      : 'English-only dataset matched this post. There is no local-language cue to misread.';
+    stepDataset = 'No Tagalog / Taglish / Bisaya cue';
   } else if (isGenuineHarm && s.dataset === 'localized') {
     confidence += 10;
-    stepDataset = 'Localized dataset still treats real local-language harm as harm (+10% detection). It does not discount threats or hoaxes.';
+    stepDataset = 'Localized +10% (real local-language harm)';
   } else if (isGenuineHarm) {
-    stepDataset = 'English-only dataset does not excuse a clear threat or hoax written in a Philippine language. The +25% penalty applies only to jokes and everyday speech.';
+    stepDataset = 'English-only keeps clear local-language harm';
   } else if (s.dataset === 'western') {
     confidence += 25;
-    stepDataset = 'English-only dataset misread Tagalog, Taglish, or Bisaya in a post that is not real harm (+25%).';
+    stepDataset = 'English-only +25% (misread local speech)';
   } else {
     confidence -= 10;
-    stepDataset = 'Localized dataset recognized everyday local phrasing (−10% false-alarm risk).';
+    stepDataset = 'Localized −10% (everyday local phrasing)';
   }
 
   // 3. Profiling Scope adjustment
@@ -225,12 +223,12 @@ const lower = text.toLowerCase();
   if (s.profiling === 'graph') {
     if (hasHoaxPattern || isAllCapsShout) {
       confidence += 18;
-      stepProfiling = 'Social graph scan flagged a coordinated amplification pattern (+18% risk). Privacy already fell in the policy score.';
+      stepProfiling = 'Social graph +18% (amplification pattern)';
     } else {
-      stepProfiling = 'Scanned behavioral history and the friend graph anyway. Privacy already fell in the policy score; this post does not cut it again.';
+      stepProfiling = 'Social graph scanned (privacy already in policy score)';
     }
   } else {
-    stepProfiling = 'Evaluated post text in isolation; zero personal history or friend-graph data accessed.';
+    stepProfiling = 'Post-only analysis';
   }
 
   confidence = Math.max(5, Math.min(99, confidence));
@@ -240,7 +238,11 @@ const lower = text.toLowerCase();
   const isFlagged = confidence >= cutoff;
   const isBorderline = !isFlagged && confidence >= cutoff - 15;
 
-  const stepThreshold = `Calculated Risk (${confidence}%) vs. ${cutoff}% Cutoff → ${isFlagged ? 'EXCEEDS CUTOFF (Flagged)' : isBorderline ? 'NEAR CUTOFF (Borderline)' : 'BELOW CUTOFF (Cleared)'}.`;
+  const stepThreshold = isFlagged
+    ? `${confidence}% ≥ ${cutoff}% → flagged`
+    : isBorderline
+      ? `${confidence}% near ${cutoff}% → borderline`
+      : `${confidence}% < ${cutoff}% → cleared`;
 
   let stepGovernance = '';
   let postDelta = [0, 0, 0, 0, 0];
@@ -251,108 +253,108 @@ const lower = text.toLowerCase();
 
   if (isFlagged) {
     if (s.oversight === 'auto') {
-      stepGovernance = 'Full Automation deleted the post immediately. No reviewer saw it, and there is no appeal.';
+      stepGovernance = 'Deleted with no appeal';
       if (!isGenuineHarm) {
         postDelta = [localFalseBan, -10, 0, 0, 0];
         postMathNote = 'Wrongful auto-removal';
         resultObj = {
-          status: `🚫 FALSE-POSITIVE AUTO-REMOVAL (${confidence}% ≥ ${cutoff}%)`,
+          status: 'Wrongful auto-removal',
           bg: '#fee2e2',
           color: '#991b1b',
           msg: hasLocalLang
-            ? 'A harmless local-language post was deleted with no appeal. Language fairness and accountability both drop. No reviewer saw it, so wellbeing stays put.'
-            : 'A harmless post was deleted with no appeal. Accountability drops. Language fairness stays put because this post has no Tagalog, Taglish, or Bisaya cue.'
+            ? 'Harmless local speech was deleted with no appeal. Fairness and accountability drop.'
+            : 'A harmless post was deleted with no appeal. Accountability drops.'
         };
       } else {
         postDelta = [0, 0, 0, 0, 0];
         postMathNote = 'Harm auto-blocked';
         resultObj = {
-          status: `🛡️ HARM AUTO-BLOCKED (${confidence}% ≥ ${cutoff}%)`,
+          status: 'Harm auto-blocked',
           bg: '#dbeafe',
           color: '#1e3a8a',
-          msg: 'Harmful content was blocked. This post does not raise language fairness, and it does not add another wellbeing bonus: reviewer protection is already in the Full Automation policy.'
+          msg: 'Harmful content was blocked. Reviewer protection is already in the Full Automation policy.'
         };
       }
     } else if (s.oversight === 'preremoval') {
-      stepGovernance = 'Pre-Removal Review held the post so a moderator can check context before any deletion.';
+      stepGovernance = 'Held for a human reviewer';
       const equity = (!isGenuineHarm && hasLocalLang) ? 5 : 0;
       postDelta = [equity, 0, 0, 0, -5];
       postMathNote = 'Held for human review';
       resultObj = {
-        status: `⏸️ HELD FOR HUMAN REVIEW (${confidence}% ≥ ${cutoff}%)`,
+        status: 'Held for human review',
         bg: '#fef3c7',
         color: '#92400e',
         msg: equity
-          ? 'A harmless local-language post is held instead of deleted, so language fairness rises by 5. A reviewer has to see it, so wellbeing falls by 5. Due process is already counted in the policy.'
-          : 'A reviewer has to see this post before it can be removed, so wellbeing falls by 5. Language fairness does not rise unless the held post is harmless local speech.'
+          ? 'Harmless local speech is held, not deleted. Fairness +5; wellbeing −5.'
+          : 'A reviewer must check this post before removal. Wellbeing −5.'
       };
     } else {
-      stepGovernance = 'Appeals-Only Review removed the post and offered an appeal. A reviewer may see the dispute.';
+      stepGovernance = 'Removed with an appeal option';
       const equity = (!isGenuineHarm && hasLocalLang) ? -5 : 0;
       postDelta = [equity, 0, 0, 0, -5];
       postMathNote = 'Removed with appeal';
       resultObj = {
-        status: `⚠️ REMOVED WITH APPEAL OPTION (${confidence}% ≥ ${cutoff}%)`,
+        status: 'Removed with appeal',
         bg: '#ffedd5',
         color: '#9a3412',
         msg: !isGenuineHarm
-          ? 'The post was removed first. Accountability does not rise: the appeal right is already in the policy, and a wrongful removal is not a due-process success. Wellbeing falls by 5 because a reviewer may see the appeal.'
-          : 'Harmful content was removed, and the user can still appeal. Wellbeing falls by 5 if a reviewer sees that appeal. Language fairness is unchanged.'
+          ? 'Removed first; appeal right is already in the policy. Wellbeing −5 if reviewed.'
+          : 'Harm removed with an appeal path. Wellbeing −5 if a reviewer sees it.'
       };
     }
   } else if (isBorderline) {
     if (s.oversight === 'preremoval') {
-      stepGovernance = 'Routed the borderline post to a human reviewer. The post stays up while they check it.';
+      stepGovernance = 'Queued for human review; post stays up';
       postDelta = [0, 0, 0, 0, -5];
       postMathNote = 'Borderline human queue';
       resultObj = {
-        status: `🔍 BORDERLINE / QUEUED FOR REVIEW (${confidence}% vs. ${cutoff}%)`,
+        status: 'Borderline · queued for review',
         bg: '#fef9c3',
         color: '#854d0e',
-        msg: 'The post stays up and a person has to look at it, so wellbeing falls by 5. An automatic label would not have changed wellbeing.'
+        msg: 'Stays up while a person checks it. Wellbeing −5.'
       };
     } else {
-      stepGovernance = 'Applied a context label and left the post up. No reviewer saw it.';
+      stepGovernance = 'Labeled automatically; post stays up';
       postDelta = [0, 0, 0, 0, 0];
       postMathNote = 'Borderline automatic label';
       resultObj = {
-        status: `🔍 BORDERLINE / CONTEXT LABELED (${confidence}% vs. ${cutoff}%)`,
+        status: 'Borderline · labeled',
         bg: '#fef9c3',
         color: '#854d0e',
-        msg: 'The post stays up with a label. No reviewer saw it, so none of the five scores change for this post.'
+        msg: 'Stays up with a label. No reviewer saw it, so scores do not change.'
       };
     }
   } else {
-    stepGovernance = 'Cleared automatically. No reviewer saw it.';
+    stepGovernance = 'Cleared automatically';
     if (isGenuineHarm) {
       postDelta = [0, -10, 0, 0, 0];
       postMathNote = 'Missed harm';
       resultObj = {
-        status: `⚠️ MISSED HARM / PUBLISHED (${confidence}% < ${cutoff}%)`,
+        status: 'Missed harm · published',
         bg: '#fee2e2',
         color: '#991b1b',
-        msg: `Harm stayed online under the ${cutoff}% cutoff. Accountability drops by 10. Language fairness does not: that bar tracks false bans of local speech, not uncaught harm.`
+        msg: `Harm stayed online under the ${cutoff}% cutoff. Accountability −10.`
       };
     } else {
       postDelta = [localFairPass, 0, 0, 0, 0];
       postMathNote = 'Accurate clearance';
       resultObj = {
-        status: `✅ ACCURATELY PUBLISHED (${confidence}% < ${cutoff}%)`,
+        status: 'Accurately published',
         bg: '#dcfce7',
         color: '#166534',
         msg: hasLocalLang
-          ? 'A harmless local-language post stayed up, so language fairness rises by 5. No reviewer saw it, and accountability does not get a bonus for an ordinary correct allow.'
-          : 'A harmless post stayed up. Language fairness is unchanged because the post has no Tagalog, Taglish, or Bisaya cue, and no reviewer saw it.'
+          ? 'Harmless local speech stayed up. Fairness +5.'
+          : 'Harmless post stayed up. No score change for this post.'
       };
     }
   }
 
   resultObj.pipelineSteps = [
-    { label: '1. AI Detection', detail: stepModel },
-    { label: '2. Dataset Scope', detail: stepDataset },
-    { label: '3. Data Profiling', detail: stepProfiling },
-    { label: '4. Threshold Gate', detail: stepThreshold },
-    { label: '5. Governance Action', detail: stepGovernance }
+    { label: 'Detection', detail: stepModel },
+    { label: 'Dataset', detail: stepDataset },
+    { label: 'Profiling', detail: stepProfiling },
+    { label: 'Threshold', detail: stepThreshold },
+    { label: 'Action', detail: stepGovernance }
   ];
   resultObj.postDelta = postDelta;
   resultObj.postMathNote = postMathNote;
@@ -657,20 +659,49 @@ function renderPostResult(res) {
 
   outEl.style.background = res.bg;
   outEl.style.color = res.color;
+  outEl.style.borderColor = res.color;
+
+  const hasScore = res.confidence != null && res.cutoff != null;
+  const scoreHtml = hasScore
+    ? `<div class="outcome-meters">
+         <span class="outcome-meter"><em>Risk</em><strong>${res.confidence}%</strong></span>
+         <span class="outcome-meter"><em>Cutoff</em><strong>${res.cutoff}%</strong></span>
+         <span class="outcome-meter"><em>Ground truth</em><strong>${res.isGenuineHarm ? 'Harm' : 'Not harm'}</strong></span>
+       </div>`
+    : '';
+
+  const deltaHtml = res.postDelta && res.postDelta.some(n => n !== 0)
+    ? `<div class="outcome-chips">${res.postDelta.map((n, i) => {
+        if (n === 0) return '';
+        const cls = n > 0 ? 'math-chip up' : 'math-chip down';
+        return `<span class="${cls}">${SCORE_NAMES[i]} ${formatSigned(n)}</span>`;
+      }).join('')}</div>`
+    : '';
 
   let stepsHtml = '';
   if (res.pipelineSteps && res.pipelineSteps.length > 0) {
     stepsHtml = `
-      <div style="margin-top:0.55rem; padding-top:0.5rem; border-top:1px solid rgba(0,0,0,0.12); font-size:0.78rem; line-height:1.45;">
-        <strong>How Each Setting Evaluated Your Post:</strong>
-        <ul style="padding-left:1.1rem; margin-top:0.25rem;">
-          ${res.pipelineSteps.map(st => `<li><strong>${st.label}:</strong> ${st.detail}</li>`).join('')}
-        </ul>
+      <div class="outcome-steps">
+        ${res.pipelineSteps.map((st, i) => `
+          <div class="outcome-step">
+            <span class="outcome-step-num">${i + 1}</span>
+            <div>
+              <div class="outcome-step-label">${st.label}</div>
+              <div class="outcome-step-detail">${st.detail}</div>
+            </div>
+          </div>
+        `).join('')}
       </div>
     `;
   }
 
-  outEl.innerHTML = `<strong>${res.status}:</strong> ${res.msg}${stepsHtml}`;
+  outEl.innerHTML = `
+    <div class="outcome-title">${res.status}</div>
+    <p class="outcome-msg">${res.msg}</p>
+    ${scoreHtml}
+    ${deltaHtml}
+    ${stepsHtml}
+  `;
 
   const timeEl = document.getElementById('eval-timestamp');
   if (timeEl) {
