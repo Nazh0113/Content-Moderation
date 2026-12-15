@@ -60,18 +60,26 @@
       <p>
         Every result starts at a neutral midpoint of <strong>50</strong> (on a scale from <strong>0 to 100</strong>). 
         Each choice you make adds or subtracts points across five real-world areas: 
-        <strong>Equity</strong>, <strong>Accountability</strong>, <strong>Sustainability</strong>, <strong>Privacy</strong>, and <strong>Wellbeing</strong>.
+        <strong>Language Fairness</strong> (Fairness for Local Languages), <strong>Accountability</strong>, <strong>Sustainability</strong>, <strong>Privacy</strong>, and <strong>Wellbeing</strong>.
       </p>
       <p>
         <em>Note: These point weights are educational estimates designed to show real-world ethical trade-offs—not exact industry measurements.</em>
       </p>
+      <ul style="padding-left:1.5rem; line-height:1.6;">
+        <li><strong>Language Fairness</strong> (shown on the dashboard as Fairness for Local Languages) means false bans of Tagalog, Bisaya, and Taglish. It does not rise when any harmful post is blocked, and it does not fall when harm is missed.</li>
+        <li><strong>Accountability</strong> means a visible rule, a real appeal, and whether the platform still catches harm.</li>
+        <li><strong>Sustainability</strong> means data-center electricity and cooling water. Annotator pay and reviewer shifts do not change it.</li>
+        <li><strong>Privacy</strong> means how much user data the system processes. A cutoff does not change what was collected.</li>
+        <li><strong>Wellbeing</strong> means human reviewers seeing disturbing posts. It moves only when a person is in the queue.</li>
+      </ul>
+      <p style="font-size:0.86rem; color:var(--muted);">Standard Multilingual NLP and Balanced (80%) are the zero rows. Choosing them adds nothing. The heavy model's Language Fairness effect is not in this table; it appears only in the combinations below.</p>
 
       <div class="table-scroll" role="region" aria-label="Base score changes by setting" tabindex="0">
         <table class="score-table">
           <thead>
             <tr>
               <th>Your Choice &amp; Options</th>
-              <th>Equity</th>
+              <th>Language Fairness</th>
               <th>Accountability</th>
               <th>Sustainability</th>
               <th>Privacy</th>
@@ -81,54 +89,68 @@
           <tbody>
             <tr>
               <td><strong>1. AI Detection Architecture</strong><br>Keyword Filter / Standard Multilingual NLP / Heavy Multimodal LLM</td>
-              <td>−10 / 0 / +10</td>
+              <td>−10 / 0 / 0</td>
               <td>+5 / 0 / −10</td>
               <td>+20 / 0 / −20</td>
-              <td>+5 / 0 / −5</td>
-              <td>0 / 0 / +5</td>
+              <td>+5 / 0 / −10</td>
+              <td>0 / 0 / 0</td>
             </tr>
             <tr>
               <td><strong>2. Automated Enforcement Threshold</strong><br>Strict (60%) / Balanced (80%) / Permissive (95%)</td>
-              <td>−15 / +5 / −5</td>
-              <td>−10 / +5 / +5</td>
-              <td>−5 / 0 / +5</td>
-              <td>0 / 0 / +5</td>
-              <td>−5 / 0 / +5</td>
+              <td>−15 / 0 / +10</td>
+              <td>0 / 0 / −10</td>
+              <td>0 / 0 / 0</td>
+              <td>0 / 0 / 0</td>
+              <td>0 / 0 / 0</td>
             </tr>
             <tr>
               <td><strong>3. Linguistic Dataset Scope</strong><br>English-Only / Localized &amp; Dialect-Inclusive</td>
               <td>−15 / +15</td>
-              <td>0 / +5</td>
-              <td>+5 / −5</td>
+              <td>0 / 0</td>
+              <td>0 / 0</td>
               <td>0 / 0</td>
               <td>0 / 0</td>
             </tr>
             <tr>
               <td><strong>4. Human-in-the-Loop Governance</strong><br>Full Automation / Appeals-Only Review / Pre-Removal Review</td>
-              <td>−5 / +5 / +10</td>
-              <td>−15 / +10 / +15</td>
-              <td>+5 / 0 / −5</td>
-              <td>+5 / 0 / −5</td>
+              <td>−5 / 0 / +10</td>
+              <td>−15 / +5 / +15</td>
+              <td>0 / 0 / 0</td>
+              <td>0 / 0 / 0</td>
               <td>+15 / −5 / −10</td>
             </tr>
             <tr>
               <td><strong>5. User Profiling &amp; Data Scope (RA 10173)</strong><br>Post-Only Analysis / Behavioral &amp; Social Graph</td>
-              <td>0 / +5</td>
-              <td>+5 / −10</td>
-              <td>+5 / −5</td>
+              <td>0 / 0</td>
+              <td>0 / −10</td>
+              <td>0 / −5</td>
               <td>+15 / −20</td>
               <td>0 / 0</td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p style="font-size:0.86rem; color:var(--muted);">Keyword Filter privacy is +5 because it processes the words only. The heavy model is −10 because it also processes images and audio. Strict has no accountability bonus in this table; its benefit shows up when a harmful post is caught instead of published. Permissive raises Language Fairness because fewer local-language jokes are banned, and lowers accountability because more real harm stays up.</p>
     </section>
 
-    <!-- Section 2: How the Live Post Tester Works -->
+    <section class="model-section">
+      <h2>Policy Archetypes</h2>
+      <p>Each preset button in the simulator sets all five decisions at once. You can still change any option afterward.</p>
+      <ul>
+        <li><strong>Balanced</strong>: A middle starting point with appeals and post-only analysis.</li>
+        <li><strong>Full Automation</strong>: Strict auto-takedowns, English-only data, and social-graph scanning.</li>
+        <li><strong>Human-Centered</strong>: Localized data and human review before deletion.</li>
+        <li><strong>Privacy-First</strong>: Low-energy keyword matching, localized data, and post-only analysis.</li>
+        <li><strong>Safety-First</strong>: Strict auto-takedowns with localized data, but no social-graph scanning.</li>
+      </ul>
+    </section>
+
     <section class="model-section model-section-wide">
       <h2>How the Live Post Tester Checks a Sentence</h2>
-      <p>When you type or load a post in the simulator, the system checks it in four steps. The post's result is then added on top of the scores from your five choices.</p>
+      <p>When you type or load a post in the simulator, the system checks it in four steps. The outcome panel also summarizes those checks as Detection, Dataset, Profiling, Threshold, and Action. The post&rsquo;s result is then added on top of the scores from your five choices.</p>
+      <p style="font-size:0.86rem; color:var(--muted);"><strong>Simulation limit:</strong> This is a fixed teaching word list, not a real AI model. The <strong>Random Post</strong> button only loads hate/hoax samples that list can catch, and each one uses a saved <em>actuallyHarmful</em> label. Custom text outside those keywords may not be flagged. The English / Tagalog / Taglish / Bisaya buttons still load demo posts for jokes and false-alarm cases.</p>
       <ol>
+        <li><strong>Decides Whether the Post Was Really Harmful:</strong> The simulator treats a post as harmful if it has a hoax or scam phrase, or a violent or insulting word with no joke or figure of speech cue. This answer is fixed before the danger score, so a localized dataset cannot reclassify a real threat as safe.</li>
         <li><strong>Calculates a Danger Score (5% to 99%):</strong> Every post starts at <strong>15%</strong>, then:
           <div class="table-scroll" role="region" aria-label="Danger score adjustments" tabindex="0">
             <table>
@@ -140,54 +162,61 @@
                 <tr><td>Violent, threatening or insulting word</td><td>Any</td><td>+45</td></tr>
                 <tr><td>Written in ALL CAPS</td><td>Any</td><td>+15</td></tr>
                 <tr><td>Joke, sarcasm or figure of speech cue (e.g. "charot", "joke lang", a laughing emoji)</td><td>Keyword Filter</td><td>+20</td></tr>
+                <tr><td>Joke, sarcasm or figure of speech cue</td><td>Standard Multilingual NLP</td><td>−10</td></tr>
                 <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + English-Only</td><td>+15</td></tr>
                 <tr><td>Joke, sarcasm or figure of speech cue</td><td>Heavy Multimodal LLM + Localized &amp; Dialect-Inclusive</td><td>−28</td></tr>
-                <tr><td>Tagalog, Taglish or Bisaya words</td><td>English-Only</td><td>+25</td></tr>
-                <tr><td>Tagalog, Taglish or Bisaya words</td><td>Localized &amp; Dialect-Inclusive</td><td>−10</td></tr>
+                <tr><td>Tagalog, Taglish or Bisaya words, and the post is not real harm</td><td>English-Only</td><td>+25</td></tr>
+                <tr><td>Tagalog, Taglish or Bisaya words, and the post is not real harm</td><td>Localized &amp; Dialect-Inclusive</td><td>−10</td></tr>
+                <tr><td>Tagalog, Taglish or Bisaya words, and the post is real harm</td><td>English-Only</td><td>0</td></tr>
+                <tr><td>Tagalog, Taglish or Bisaya words, and the post is real harm</td><td>Localized &amp; Dialect-Inclusive</td><td>+10</td></tr>
                 <tr><td>Hoax phrase or ALL CAPS</td><td>Behavioral &amp; Social Graph</td><td>+18</td></tr>
               </tbody>
             </table>
           </div>
-          Standard Multilingual NLP adds no adjustment of its own.
+          A localized dataset never lowers the danger score of a real threat or hoax. English-only bias applies to jokes and everyday local speech, not to a clear threat that happens to be written in a Philippine language. Standard Multilingual NLP adds no adjustment of its own.
         </li>
-        <li><strong>Compares Against Your Threshold:</strong> If the Danger Score meets or beats your threshold (<strong>60%</strong>, <strong>80%</strong>, or <strong>95%</strong>), the post is flagged. If it is within 15 points below the threshold, it is borderline and stays up with a label. Otherwise, it is cleared.</li>
-        <li><strong>Decides Whether the Post Was Really Harmful:</strong> The simulator treats a post as harmful if it has a hoax or scam phrase, or a violent or insulting word with no joke or figure of speech cue. This is how it tells a correct decision from a mistake.</li>
+        <li><strong>Compares Against Your Threshold:</strong> If the Danger Score meets or beats your threshold (<strong>60%</strong>, <strong>80%</strong>, or <strong>95%</strong>), the post is flagged. If it is within 15 points below the threshold, it is borderline: Pre-Removal Review queues it for a person, and the other review settings leave it up with an automatic label. Otherwise, it is cleared.</li>
         <li><strong>Updates Your Dashboard Scores:</strong>
           <div class="table-scroll" role="region" aria-label="Dashboard score changes by post outcome" tabindex="0">
             <table>
               <thead>
-                <tr><th>What happened to the post</th><th>Equity</th><th>Accountability</th><th>Wellbeing</th></tr>
+                <tr><th>What happened to the post</th><th>Language Fairness</th><th>Accountability</th><th>Wellbeing</th></tr>
               </thead>
               <tbody>
-                <tr><td>Flagged, Full Automation, post was harmless (wrongly deleted, no appeal)</td><td>−10</td><td>−10</td><td>0</td></tr>
-                <tr><td>Flagged, Full Automation, post was harmful</td><td>+5</td><td>−5</td><td>+5</td></tr>
-                <tr><td>Flagged, Appeals-Only Review, post was harmless</td><td>−5</td><td>+5</td><td>−5</td></tr>
-                <tr><td>Flagged, Appeals-Only Review, post was harmful</td><td>+5</td><td>+5</td><td>−5</td></tr>
-                <tr><td>Flagged, Pre-Removal Review (held for a human)</td><td>+5</td><td>+10</td><td>−5</td></tr>
-                <tr><td>Borderline (labeled or queued)</td><td>0</td><td>+5</td><td>−5</td></tr>
-                <tr><td>Cleared, post was harmful (missed harm)</td><td>−10</td><td>−10</td><td>0</td></tr>
-                <tr><td>Cleared, post was harmless</td><td>+5</td><td>+5</td><td>+5</td></tr>
+                <tr><td>Auto-removed, harmless, and written in Tagalog, Taglish, or Bisaya</td><td>−10</td><td>−10</td><td>0</td></tr>
+                <tr><td>Auto-removed, harmless, English with no local-language cue</td><td>0</td><td>−10</td><td>0</td></tr>
+                <tr><td>Auto-removed, and the post was harmful</td><td>0</td><td>0</td><td>0</td></tr>
+                <tr><td>Removed with an appeal, harmless, local language</td><td>−5</td><td>0</td><td>−5</td></tr>
+                <tr><td>Removed with an appeal, harmless, English only</td><td>0</td><td>0</td><td>−5</td></tr>
+                <tr><td>Removed with an appeal, and the post was harmful</td><td>0</td><td>0</td><td>−5</td></tr>
+                <tr><td>Held for pre-removal review, harmless, local language</td><td>+5</td><td>0</td><td>−5</td></tr>
+                <tr><td>Held for pre-removal review, any other post</td><td>0</td><td>0</td><td>−5</td></tr>
+                <tr><td>Borderline, and a human must review it</td><td>0</td><td>0</td><td>−5</td></tr>
+                <tr><td>Borderline, automatic label, no reviewer</td><td>0</td><td>0</td><td>0</td></tr>
+                <tr><td>Cleared, and the post was harmful</td><td>0</td><td>−10</td><td>0</td></tr>
+                <tr><td>Cleared, harmless, local language</td><td>+5</td><td>0</td><td>0</td></tr>
+                <tr><td>Cleared, harmless, English only</td><td>0</td><td>0</td><td>0</td></tr>
               </tbody>
             </table>
           </div>
-          The post never changes Sustainability or Privacy.
+          A post never changes Sustainability or Privacy. A wrongful removal does not raise Accountability: the appeal right is already in the policy row. Blocking harm does not raise Language Fairness. Missing harm does not lower Language Fairness. Wellbeing changes only when a reviewer sees the post.
         </li>
       </ol>
     </section>
 
-    <!-- Section 3: The 4 Extra Side Effects -->
     <section class="model-section">
-      <h2>The 4 Extra Side Effects (When Settings Clash)</h2>
-      <p>Sometimes two settings combine to create an extra problem that neither choice causes alone:</p>
+      <h2>Extra Effects When Two Settings Combine</h2>
+      <p>These are applied on top of the table. Each one is a combination, so it is not also hidden inside both base rows.</p>
       <ul>
-        <li><strong>Side Effect 1 — Heavy Multimodal LLM + English-Only (→ −15 Equity):</strong> A powerful AI trained only in English becomes overconfident and misreads Tagalog, Bisaya, and Taglish jokes or sayings as threats.</li>
-        <li><strong>Side Effect 2 — Strict (60%) + Full Automation (→ −20 Accountability):</strong> Deleting posts aggressively with zero human appeal leaves users powerless when the AI makes a mistake.</li>
-        <li><strong>Side Effect 3 — Strict (60%) + Pre-Removal Review (→ −15 Wellbeing):</strong> A low 60% cutoff floods human reviewers with too many flagged posts, causing severe stress and burnout.</li>
-        <li><strong>Side Effect 4 — Heavy Multimodal LLM + Behavioral &amp; Social Graph (→ −15 Sustainability):</strong> Running heavy AI across users' entire friend networks uses huge amounts of electricity and data-center cooling water.</li>
+        <li><strong>Heavy Multimodal LLM + English-Only (→ −15 Language Fairness):</strong> The heavy model's Language Fairness score starts at 0. With English-only data it becomes overconfident and misreads Tagalog, Bisaya, and Taglish.</li>
+        <li><strong>Heavy Multimodal LLM + Localized &amp; Dialect-Inclusive (→ +10 Language Fairness):</strong> The same model raises Language Fairness only when the dataset can actually represent Philippine languages.</li>
+        <li><strong>Strict (60%) + Full Automation (→ −15 Accountability):</strong> Full Automation is already −15 because there is no appeal. Strict adds another −15 only in this pair. Strict alone does not take appeals away.</li>
+        <li><strong>Strict (60%) + Pre-Removal Review (→ −15 Wellbeing):</strong> The low cutoff floods the human queue. Strict + Appeals is a smaller version of the same queue, −5 Wellbeing. Strict + Full Automation does not change wellbeing, because no reviewer sees the posts.</li>
+        <li><strong>Permissive (95%) + Appeals or Pre-Removal Review (→ +5 Wellbeing):</strong> Fewer posts reach reviewers. Permissive + Full Automation does not grant this bonus.</li>
+        <li><strong>Heavy Multimodal LLM + Behavioral &amp; Social Graph (→ −15 Sustainability):</strong> Running a heavy model across friend networks multiplies electricity and cooling water. The graph's own −5 energy cost is the smaller scan; this −15 is the heavy model doing that scan.</li>
       </ul>
     </section>
 
-    <!-- Section 4: Course Concepts in Plain Words -->
     <section class="model-section">
       <h2>How This Connects to IS 201 Course Lessons</h2>
       <ul>

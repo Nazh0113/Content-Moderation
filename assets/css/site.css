@@ -614,6 +614,225 @@ main li:last-child { margin-bottom: 0; }
 }
 .math-drawer.open { display: block; }
 
+/* Step-by-step score breakdown (ported from alena ethics UI) */
+.math-intro {
+  background: var(--info-bg);
+  border: 1px solid color-mix(in srgb, var(--info) 28%, transparent);
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.75rem;
+}
+.math-intro strong {
+  display: block;
+  color: var(--text);
+  font-size: var(--type-label);
+  margin-bottom: 0.2rem;
+}
+.math-intro p {
+  margin: 0;
+  font-size: var(--type-caption);
+  color: color-mix(in srgb, var(--text) 72%, transparent);
+}
+.math-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.math-step {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.65rem;
+  align-items: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.7rem 0.75rem;
+}
+.math-step-num {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: var(--type-caption);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.1rem;
+}
+.math-step-title {
+  font-weight: 700;
+  font-size: var(--type-label);
+  margin-bottom: 0.4rem;
+}
+.math-note {
+  margin: 0 0 0.45rem 0;
+  font-size: var(--type-caption);
+  color: color-mix(in srgb, var(--text) 72%, transparent);
+}
+.math-step-combo {
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+  background: var(--warning-bg);
+}
+.math-step-combo .math-step-num { background: var(--warning); }
+.math-step-post {
+  border-color: color-mix(in srgb, var(--info) 45%, transparent);
+  background: var(--info-bg);
+}
+.math-step-post .math-step-num { background: var(--info); }
+.math-step-final {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.math-step-final .math-step-num { background: var(--text); color: var(--surface); }
+.math-chips,
+.outcome-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.45rem;
+}
+.math-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.15rem 0.5rem;
+  font-size: var(--type-caption);
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.math-chip.up {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 35%, transparent);
+}
+.math-chip.down {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+.math-chip.neutral {
+  background: var(--surface-subtle);
+  color: color-mix(in srgb, var(--text) 65%, transparent);
+  border-color: var(--border);
+}
+.math-running {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.math-running > span {
+  font-size: var(--type-caption);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--text) 65%, transparent);
+}
+.math-pills {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.math-pill {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.28rem 0.2rem;
+  text-align: center;
+  min-width: 0;
+}
+.math-pill em {
+  display: block;
+  font-style: normal;
+  font-size: 0.62rem;
+  color: color-mix(in srgb, var(--text) 65%, transparent);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.math-pill strong {
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.outcome-msg {
+  margin: 0 0 0.55rem 0;
+  font-size: var(--type-label);
+  font-weight: 500;
+}
+.outcome-meters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+}
+.outcome-meter {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: 6px;
+  padding: 0.3rem 0.35rem;
+  text-align: center;
+  min-width: 0;
+}
+.outcome-meter em {
+  display: block;
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.75;
+}
+.outcome-meter strong {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+.outcome-step {
+  display: grid;
+  grid-template-columns: 1.35rem 1fr;
+  gap: 0.45rem;
+  align-items: start;
+  margin-top: 0.35rem;
+}
+.outcome-step-num {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.05rem;
+}
+.outcome-step-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.75;
+}
+.outcome-step-detail {
+  font-size: var(--type-label);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.mock-outcome[data-tone="neutral"] {
+  --tone-background: var(--surface-subtle);
+  --tone-accent: var(--control-border);
+}
+
+@media (max-width: 640px) {
+  .math-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .math-step { grid-template-columns: 1.6rem 1fr; }
+  .outcome-meters { grid-template-columns: 1fr; }
+}
+
 /* Tables and buttons */
 .table-scroll { overflow-x: auto; margin: 1rem 0; }
 .table-scroll table { min-width: 30rem; margin: 0; }

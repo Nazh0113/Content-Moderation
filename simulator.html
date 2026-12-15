@@ -61,7 +61,8 @@
       <button class="preset-btn" data-preset="default">Balanced</button>
       <button class="preset-btn" data-preset="bigtech">Full Automation</button>
       <button class="preset-btn" data-preset="rights">Human-Centered</button>
-      <button class="preset-btn" data-preset="eco">Privacy-First</button>
+      <button class="preset-btn" data-preset="eco" title="Keyword text only, post-only analysis, no social graph">Privacy-First</button>
+      <button class="preset-btn" data-preset="safety" title="Heavy model, strict 60% cutoff, localized data, full automation, post-only">Safety-First</button>
 
     </div>
 
@@ -85,7 +86,7 @@
             </button>
             <button class="opt-btn" data-group="model" data-value="llm">
               <strong>Heavy Multimodal LLM</strong>
-              <span>Understands tone, sarcasm, and context.</span>
+              <span>Reads tone and images. High energy. Fairer only with a localized dataset.</span>
             </button>
           </div>
         </div>
@@ -100,11 +101,11 @@
             </button>
             <button class="opt-btn selected" data-group="threshold" data-value="balanced">
               <strong>Balanced (80%)</strong>
-              <span>Moderate trade-off between safety and free expression.</span>
+              <span>Reference cutoff. It adds no points by itself.</span>
             </button>
             <button class="opt-btn" data-group="threshold" data-value="permissive">
               <strong>Permissive (95%)</strong>
-              <span>Protects free expression and reduces review workload</span>
+              <span>Fewer false bans of local speech. More real harm stays online.</span>
             </button>
           </div>
         </div>
@@ -119,7 +120,7 @@
             </button>
             <button class="opt-btn" data-group="dataset" data-value="localized">
               <strong>Localized &amp; Dialect-Inclusive</strong>
-              <span>Culturally accurate across Philippine languages, &amp; reduces false flags on marginalized dialects.</span>
+              <span>Fewer false bans of Tagalog, Taglish, and Bisaya. Clear threats in those languages still count.</span>
             </button>
           </div>
         </div>
@@ -160,10 +161,11 @@
 
         <!-- LIVE INTERACTIVE POST TESTER -->
         <div class="mock-post-box" id="post-tester">
+          <p class="decision-desc"><strong>Simulation limit:</strong> This is not a real AI model. It uses a fixed teaching word list (threats, insults, and hoax phrases in English, Tagalog, Taglish, and Bisaya). Random Post only loads hate/hoax samples that list can catch. Custom text outside those keywords may not be flagged.</p>
           <div class="mock-post-header">
             <h3>Test a post</h3>
             <div class="mock-post-samples">
-              <button type="button" class="preset-btn icon-label" id="random-post-btn">
+              <button type="button" class="preset-btn icon-label" id="random-post-btn" title="Only hate/hoax samples the keyword list can catch" aria-label="Random hate or hoax post from the teaching keyword list">
                 <svg class="ui-icon" width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#icon-dice-five"></use></svg> Random Post
               </button>
               <button type="button" class="preset-btn" data-sample="english">English</button>
@@ -179,7 +181,7 @@
             id="live-post-input"
             aria-label="Post to evaluate"
             rows="4"
-            placeholder="Write a post or choose a sample above."
+            placeholder="Use a sample button, Random Post, or type text that includes the teaching keywords."
           >Grabe, sobrang 'efficient' ng traffic system natin today—2 hours na akong nakatambay sa EDSA, parang free parking lot!</textarea>
 
 
