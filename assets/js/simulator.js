@@ -23,17 +23,17 @@ const rules = {
     llm:   [0,   -10, -20, -10, 0]
   },
   threshold: {
-    strict:     [-15, 0,   0, 0, 0],
-    balanced:   [0,   0,   0, 0, 0],
+    strict:     [-15, 0,   0, 0, 10],
+    balanced:   [0,   0,   0, 0, 5],
     permissive: [+10, -10, 0, 0, 0]
   },
   dataset: {
     western:   [-15, 0, 0, 0, 0],
-    localized: [+15, 0, 0, 0, 0]
+    localized: [+15, 0, -10, 0, 0]
   },
   oversight: {
-    auto:       [-5, -15, 0, 0, +15],
-    appeals:    [0,  +5,  0, 0, -5],
+    auto:       [-5, -15, -5, 0, +15],
+    appeals:    [0,  +5,  -5, 0, -5],
     preremoval: [+10, +15, 0, 0, -10]
   },
   profiling: {
