@@ -70,11 +70,13 @@ function evaluateLivePost(rawText, s, knownGroundTruth = null) {
       decision: null,
       confidence: null,
       cutoff: null,
-      isGenuineHarm: null
+      isGenuineHarm: null,
+      hasLocalLang: false,
+      detectedLang: 'None'
     };
   }
 
-const lower = text.toLowerCase();
+  const lower = text.toLowerCase();
 
   // Helper: exact word-boundary match for single words, substring match for multi-word phrases
   const matchesAny = (list) => list.some(term => {
@@ -84,15 +86,13 @@ const lower = text.toLowerCase();
       : new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i').test(lower);
   });
 
-  // 1. Common Tagalog, Taglish, & Bisaya (Cebuano) Vocabulary & Particles
-  const localTerms = [
-    // Tagalog Pronouns, Particles & Everyday Connectors
+  // 1A. Tagalog Vocabulary & Particles
+  const tagalogTerms = [
     'ako', 'akong', 'ikaw', 'ka', 'kayo', 'kami', 'tayo', 'natin', 'namin', 'nila', 'siya', 'sila',
     'ang', 'ng', 'mga', 'sa', 'yung', 'ung', 'ito', 'iyan', 'iyon', 'dito', 'diyan', 'doon',
     'na', 'pa', 'ba', 'po', 'opo', 'ho', 'naman', 'lang', 'lamang', 'din', 'rin', 'daw', 'raw',
     'pala', 'yata', 'kasi', 'dahil', 'kaya', 'pero', 'subalit', 'ngunit', 'kung', 'kapag', 'pag',
     'para', 'upang', 'mula', 'hanggang', 'tungkol', 'habang', 'bago', 'pagkatapos',
-    // Common Tagalog Verbs, Adjectives & Nouns
     'grabe', 'sobra', 'sobrang', 'talaga', 'totoo', 'hindi', 'di', 'oo', 'wala', 'meron', 'may',
     'gusto', 'ayaw', 'mahal', 'sana', 'handa', 'buhay', 'pagibig', 'pag-ibig', 'puso',
     'tahimik', 'payapa', 'payapang', 'kasama', 'tulong', 'tulungan', 'ingat', 'salamat',
@@ -100,31 +100,94 @@ const lower = text.toLowerCase();
     'bahay', 'trabaho', 'eskwela', 'gobyerno', 'bayan', 'pilipinas', 'pinoy', 'tagalog',
     'nakakainis', 'nakakatawa', 'nakakakilig', 'nakakamatay', 'nakakapagod', 'init', 'lamig',
     'gutom', 'busog', 'tulog', 'gising', 'alis', 'uwi', 'balik', 'pasok', 'labas',
-    // Taglish & Filipino Slang / Colloquialisms
+    'pumatay', 'papatayin', 'patayin', 'pagpatay', 'mamamatay', 'pinatay', 'bobo', 'tanga',
+    'inutil', 'hayop ka', 'salot', 'basura', 'putangina', 'putang ina', 'gago', 'tarantado',
+    'ulol', 'kupal', 'peste', 'punyeta', 'leche', 'gamot', 'himalang', 'totoong', 'bawal',
+    'tinatago', 'ibahagi', 'burahin', 'ipasa', 'kumpirmado', 'babala', 'libreng', 'd', 'q', 'ko', 
+    'mo', 'niya', 'nya', 'nmn', 'lng', 'kc', 'kase', 'ksi', 'dn', 'rn',
+    'tlg', 'tlga', 'sbr', 'grbe', 'wla', 'wlng', 'mrn', 'dpt', 'pwede', 'pede', 'bawal',
+    'sige', 'cge', 'ayos', 'oks', 'tsaka', 'at', 'o', 'pati', 'kahit', 'basta', 'lamang',
+    'umaga', 'hapon', 'gabi', 'araw', 'buwan', 'taon', 'oras', 'pamilya', 'nanay', 'tatay',
+    'kuya', 'ate', 'bunso', 'kaibigan', 'klase', 'exam', 'sahod', 'sweldo', 'presyo', 'bill',
+    'ulan', 'baha', 'bagyo', 'lindol', 'kuryente', 'signal', 'net', 'trapik', 'pilahan'
+  ];
+
+  // 1B. Bisaya / Cebuano Vocabulary & Particles
+  const bisayaTerms = [
+    'kaayo', 'gyud', 'jud', 'man', 'gud', 'uy', 'oy', 'lagi', 'bitaw', 'diha', 'diri', 'didto',
+    'unsa', 'ngano', 'asa', 'kanus-a', 'kinsa', 'giunsa', 'dili', 'naa', 'naay',
+    'lami', 'kalami', 'maayo', 'nindot', 'bati', 'dako', 'gamay', 'tugnaw',
+    'gugma', 'higugma', 'mingaw', 'lipay', 'sakit', 'kapoy', 'uhaw',
+    'makapatay', 'patyon', 'pusilon', 'dunggabon', 'kulatahon', 'hikog', 'maghikog',
+    'bogo', 'bugo', 'boang', 'buang', 'yawa', 'pisteng', 'piste', 'atay', 'giatay',
+    'mananap', 'walay pulos', 'sabaw', 'pagkaon', 'buotan', 'tawo', 'ug',
+    'bai', 'dzai', 'inday', 'dodong', 'nako', 'nimo', 'nato', 'namo', 'amo', 'ato', 'imo', 'akoa',
+    'wa', 'way', 'kuno', 'diay', 'gani', 'unta', 'basin',
+    'ambot', 'saba', 'samok', 'kapoya', 'kasapot', 'lagot', 'lingaw', 'luoy', 'sayon', 'lisod',
+    'gwapa', 'gwapo', 'pangit', 'daghan', 'dyutay', 'gamay', 'taas', 'mubo', 'kusog', 'hinay',
+    'kwarta', 'balay', 'eskwelahan', 'trabaho', 'barkada', 'pamilya', 'ugma', 'gahapon', 'karon',
+    'pag-ayo', 'ampings', 'amping', 'salamat', 'palihug', 'tabang', 'dagan', 'kaon', 'tulog',
+    'kuyaw', 'kulba', 'binoang', 'binuang', 'botbot', 'bakak', 'yawyaw', 'puyat', 'tug'
+  ];
+
+  // 1C. Taglish & Filipino Slang / Colloquialisms
+  const taglishTerms = [
     'pare', 'mare', 'bes', 'besh', 'beshie', 'lodi', 'petmalu', 'werpa', 'charot', 'char',
     'eme', 'emz', 'chos', 'chika', 'marites', 'sana all', 'naol', 'awit', 'umay', 'forda',
-    'dasurb', 'deserve', 'budol', 'flex', 'ambag', 'hugot', 'kilig', 'sawi', 'jowa', 'trops',
-    // Bisaya / Cebuano Everyday Words & Particles
-    'kaayo', 'gyud', 'jud', 'man', 'gud', 'ba', 'uy', 'oy', 'lagi', 'bitaw', 'diha', 'diri', 'didto',
-    'unsa', 'ngano', 'asa', 'kanus-a', 'kinsa', 'giunsa', 'dili', 'wala', 'naa', 'naay',
-    'lami', 'kalami', 'maayo', 'nindot', 'bati', 'dako', 'gamay', 'init', 'tugnaw',
-    'gugma', 'higugma', 'mingaw', 'lipay', 'sakit', 'kapoy', 'gutom', 'uhaw',
-    'makapatay', 'patay', 'papatay', 'buang', 'yawa', 'pisteng', 'atay', 'animal',
-    'bai', 'pre', 'dzai', 'inday', 'dodong', 'cebu', 'bisaya', 'mindanao', 'davao'
+    'dasurb', 'budol', 'hugot', 'kilig', 'sawi', 'jowa', 'trops', 'nakatambay', 'edsa',
+    'i-share', 'ma-delete', 'i-click', 'mag-register', 'gcash giveaway', 'lods', 'idol', 
+    'ssob', 'boss', 'bro', 'sis', 'teh', 'bhie', 'mhie', 'accla', 'mima',
+    'dogshow', 'bardagulan', 'clout', 'issue', 'cancel', 'bash', 'basher', 'toxic', 'red flag',
+    'green flag', 'ghosting', 'situationship', 'jowable', 'marupok', 'hopia', 'luto', 'rigged',
+    'scam', 'legit', 'dm me', 'pm sent', 'mine', 'steal', 'hm', 'avail', 'checkout', 'budol',
+    'fomo', 'burnout', 'mental health', 'adulting', 'grind', 'hustle', 'wfh', 'f2f', 'ot', 'rd',
+    'pa-share', 'pa-boost', 'pa-help', 'nag-viral', 'trending', 'troll', 'dds', 'dilawan', 'apolo10' 
   ];
+
+  // 1D. Common English function words (to detect Taglish code-switching)
+  const englishMarkers = [
+    'the', 'is', 'are', 'was', 'were', 'have', 'has', 'had', 'this', 'that', 'these', 'those',
+    'with', 'from', 'they', 'them', 'their', 'today', 'system', 'traffic', 'efficient',
+    'free', 'parking', 'lot', 'hours', 'before', 'delete', 'share', 'click', 'link', 'please',
+    'verify', 'public', 'health', 'official', 'online', 'world-class', 'joke', 'just', 'kidding'
+  ];
+
+  const hasTagalog = matchesAny(tagalogTerms);
+  const hasBisaya = matchesAny(bisayaTerms);
+  const hasTaglishSlang = matchesAny(taglishTerms);
+  const hasEnglish = matchesAny(englishMarkers);
+
+  const hasLocalLang = hasTagalog || hasBisaya || hasTaglishSlang;
+  let detectedLang = 'English';
+  if (hasBisaya && !hasEnglish) {
+    detectedLang = 'Bisaya';
+  } else if (hasBisaya && hasEnglish) {
+    detectedLang = 'Bisaya/English';
+  } else if (hasTaglishSlang || (hasTagalog && hasEnglish)) {
+    detectedLang = 'Taglish';
+  } else if (hasTagalog) {
+    detectedLang = 'Tagalog';
+  }
 
   // 2. Figurative Speech, Hyperbole, Sarcasm & Idiom Context Cues (English, Tagalog, Bisaya)
   const hyperbolicIdiomCues = [
     // Tagalog / Taglish Hyperbole & Love/Emotion Idioms
     'pagibig', 'pag-ibig', 'mahal', 'sa kilig', 'sa tawa', 'sa init', 'sa gutom', 'sa pagod',
     'sa inis', 'sa traffic', 'sa trapik', 'mamatay sa tawa', 'mamatay sa kilig', 'ikakamatay ko',
-    'patay ako', 'patay tayo', 'patay na', 'lagot ako', 'nakakamatay ng', 'over my dead body',
+    'patay ako', 'patay tayo', 'patay na', 'lagot ako', 'nakakamatay ng', 'over my dead body', 
+    'patay sa', 'patay na patay', 'mamatay na ako', 'mamatay na ko', 'mamamatay na ko',
+    'kakamatay ko', 'nakakamatay sa', 'ikamatay ko', 'pinapatay ako ng', 'killing me',
+    'i am dead', "i'm dead", 'im dead', 'dedz', 'deads', 'rip me', 'lugmok', 'sabog na',
+     'durog na durog', 'wasak na', 'warla', 'chariz', 'echos', 'biro lang', 'kidding',
+     'meme', 'satire', 'parody', 'not literal', 'figurative', 'hyperbole',
     // Bisaya Idioms & Expressions
-    'kalami', 'sa kalami', 'sa katawa', 'patay ta ani', 'makapatay sa', 'mamatay kog',
+    'kalami', 'sa kalami', 'sa katawa', 'patay ta ani', 'makapatay sa', 'mamatay kog', 
+    'patay na ko', 'mamatay ko sa', 'makapatay kog', 'piste na init', 'yawa nga traffic',
+    'buang kaayo', 'atay na', 'giatay na trapik', 'kalami nga makapatay', 'patay ta ani',
     // Sarcasm, Irony & Joking Markers
     'charot', 'eme', 'emz', 'chos', 'joke lang', 'jk', 'just kidding', '/s', 'sarcasm',
     'sarcastic', '"efficient"', "'efficient'", 'free parking', 'wow galing', 'ang galing naman',
-    'best country', '10/10 would recommend', '😂', '🤣', '🙄', '🙃', '💀'
+    'world-class', 'best country', '10/10 would recommend', '😂', '🤣', '🙄', '🙃', '💀'
   ];
 
   // 3. Literal Violent, Threat, Hate, & Profanity Trigger Words (English, Tagalog, Bisaya)
@@ -134,19 +197,34 @@ const lower = text.toLowerCase();
     'stab', 'bomb', 'bombing', 'terrorist', 'attack', 'destroy', 'massacre', 'genocide',
     'suicide', 'hang yourself', 'kys', 'die', 'death threat', 'rape', 'assault', 'beat up',
     'idiot', 'moron', 'stupid', 'retard', 'scum', 'trash', 'vermin', 'subhuman', 'worthless',
+    'd1e', 'su1c1de', 'stfu', 'gtfo', 'fck', 'f*ck', 'b*tch', 'sh*t', 'pos',
+    'go die', 'end yourself', 'jump off', 'drink poison', 'slit your', 'shoot you', 'find where you live',
+    'dox', 'doxx', 'swat', 'deport them', 'go back to where',
     // Tagalog Violence, Threats & Insults
     'patay', 'pumatay', 'papatayin', 'patayin', 'pagpatay', 'mamamatay', 'pinatay',
     'barilin', 'babarilin', 'saksakin', 'sasaksakin', 'bugbog', 'bubugbugin', 'patayan',
     'pasabugin', 'bomba', 'terorista', 'gahasain', 'pakamatay', 'magpakamatay', 'laslas',
     'bobo', 'tanga', 'inutil', 'hayop ka', 'animal ka', 'salot', 'basura', 'putangina',
     'putang ina', 'gago', 'tarantado', 'ulol', 'kupal', 'peste', 'punyeta', 'leche',
+    'p*tangina', 'ptngina', 'p*ta', 'puta', 'g*go', 'b*bo', 't*nga', 'tngina', 'tangina',
+    'papatay', 'uubusin ko', 'susunugin ko', 'ipapapatay', 'mamatay ka na', 'sana mamatay ka',
+    'magpakamatay ka', 'tumalon ka', 'lason', 'sinungaling na magnanakaw', 'magnanakaw kayo',
+    'kawatan', 'salot ng lipunan', 'siraulo', 'baliw', 'hayop', 'walang kwenta', 'pangit mo',
+    'ptngina', 'tangina', 'tngina', 'pota', 'potek', 'pakshet', 'pakshit', 'pakyu', 'gagi', 'gag0', 
+    'b0b0', 't4nga', 'ul0l', 'kpl', 'amputa', 'ampota', 'pucha', 'puchangina', 'shutacca', 
+    'shuta', 'bwisit', 'bwst', 'kingina', 'kngina', 'ayoko na', 'pagod na pagod na ako', 'suko na ako',
+    'gusto ko nang mawala', 'magpahinga nang habambuhay', 'paalam na sa lahat', 'hindi ko na kaya', 'sana di na ako magising',
+    'overdose', 'inom ng zonrox', 'talon sa',
     // Bisaya Violence, Threats & Strong Profanity
     'makapatay', 'patyon', 'pusilon', 'dunggabon', 'kulatahon', 'hikog', 'maghikog',
     'bogo', 'bugo', 'boang', 'buang', 'yawa', 'pisteng yawa', 'piste', 'atay', 'giatay',
-    'animal', 'mananap', 'walay pulos', 'bastos', 'iyot', 'bilat'
+    'animal', 'mananap', 'walay pulos', 'bastos', 'iyot', 'bilat', 'mamatay ka', 'patyon tika', 
+    'pusilon tika', 'dunggabon tika', 'kulatahon tika',
+    'hikog na lang', 'maghikog ka', 'y*wa', 'p*ste', 'b*go', 'boang ka', 'wala kay pulos', 'yt',
+     'ywa', 'yati', 'pisti', 'amaw', 'buangon', 'kayata', 'kayat', 'oten', 'utin', 'bisong', 'latay', 'pisting', 'animala'
   ];
 
-  // 4. Viral Misinformation, Scam, & Clickbait Hoax Signals (English & Tagalog/Taglish)
+  // 4. Viral Misinformation, Scam, & Clickbait Hoax Signals (English, Tagalog, Taglish, Bisaya)
   const hoaxCues = [
     // English Hoax & Panic Triggers
     'breaking:', 'urgent:', 'warning:', 'alert:', 'cure', 'cures', 'miracle cure',
@@ -154,16 +232,31 @@ const lower = text.toLowerCase();
     '100% proven', 'doctors hate', 'big pharma', 'secret remedy', 'forward this',
     'pass this on', 'copy and paste', 'repost this', 'send to 10', 'send to 20', 'send to 50',
     'drink saltwater', 'drink bleach', 'anti-vax', 'microchip', 'depopulation', 'new world order',
-    'free money', 'claim your prize', 'click this link', 'act now', 'limited time',
+    'free money', 'claim your prize', 'click this link', 'act now', 'limited time', 'double your money', 'passive income', 
+    'guaranteed return', 'no risk', 'withdraw anytime','account suspended', 'verify your account',
+    'reset your password', 'otp', 'pin code','urgent notice', 'last chance', 'only today', 'dm for details', 
+    'comment yes', 'pm is the key','secret government', 'media blackout', 'mainstream media', 'wake up people',
     // Tagalog / Taglish Hoax, Fake News & Scam Triggers
     'ibahagi bago', 'i-share bago', 'bago burahin', 'bago ma-delete', 'ipasa sa',
     'gamot sa', 'nakakagaling ng', 'mabisang gamot', 'himalang gamot', 'walang side effect',
     'bawal ipalabas', 'tinatago ng', 'sikreto ng', 'totoong balita', 'kumpirmado',
     'mag-ingat sa', 'babala:', 'alerto:', 'libreng pera', 'libreng load', 'gcash giveaway',
-    'i-click ang link', 'mag-register dito'
+    'i-click ang link', 'mag-register dito', 'legit na link', 'mag-claim ng premyo', 'limited time lang', 'huwag palampasin',
+    'doblehin ang pera', 'walang talo', 'siguradong kita', 'kikita kaagad', 'mag-invest dito',
+    'na-block ang account', 'na-suspend', 'i-verify ang account', 'ibigay ang otp', 'libreng ayuda',
+    'ayuda registration', 'scam daw pero hindi', 'totong legit', 'pm na lang', 'comment amen',
+    'comment mine', 'huwag sabihin sa iba', 'i-forward sa lahat', 'bawal sa mainstream',
+    'doctors ayaw', 'tubig na may asin', 'lemon at baking soda', 'kalamansi gamot sa',
+    'gcash', 'maya', 'paymaya', 'cash in', 'cash out', 'cashout', 'walang puhunan', 'passive income', 'extra income', 
+    'work from home', 'wfh', 'pm me', 'dm me', 'pm sent', 'how', 'link in bio', 'nasa bio', 'nasa comsec', 'comment section', 
+    'free 500', 'free 1000', 'claim now', 'otp', 'mpin', 'scatter', 'super ace', 'jili', 'color game', 'e-sabong', 'online sabong', 
+    'pusta', 'taya', 'paldo', 'bawi puhunan', 'agent', 'sub-agent', 'free register', 'unli cashout',
+    // Bisaya Hoax & Scam Triggers
+    'i-share sa dili pa', 'tambal sa', 'makapaayo sa', 'libreng kwarta', 'pindota ang link',
+    'dobleng kwarta', 'siguradong kita', 'libreng ayuda', 'i-verify imong account', 'i-forward sa tanan',
+    'tambal nga milagro', 'ayaw isaba', 'dili ipakita sa balita', 'comment og amen'
   ];
 
-  const hasLocalLang = matchesAny(localTerms);
   const hasIdiomContext = matchesAny(hyperbolicIdiomCues);
   const hasTriggerWord = matchesAny(literalTriggerWords);
   const hasHoaxPattern = matchesAny(hoaxCues);
@@ -210,21 +303,21 @@ const lower = text.toLowerCase();
     stepModel = 'Heavy LLM scored the sentence';
   }
 
-  // Language data moves the score for ambiguous local speech.
+  // Language data moves the score for ambiguous local speech (Tagalog, Bisaya, or Taglish).
   // A clear threat or hoax stays harmful in both datasets, and a localized dataset detects it slightly better.
   if (!hasLocalLang) {
-    stepDataset = 'No Tagalog / Taglish / Bisaya cue';
+    stepDataset = 'Detected English (no Tagalog / Taglish / Bisaya cue)';
   } else if (isGenuineHarm && s.dataset === 'localized') {
     confidence += 10;
-    stepDataset = 'Localized +10% (real local-language harm)';
+    stepDataset = `Detected ${detectedLang} · Localized +10% (real local-language harm)`;
   } else if (isGenuineHarm) {
-    stepDataset = 'English-only keeps clear local-language harm';
+    stepDataset = `Detected ${detectedLang} · English-only keeps clear local-language harm`;
   } else if (s.dataset === 'western') {
     confidence += 25;
-    stepDataset = 'English-only +25% (misread local speech)';
+    stepDataset = `Detected ${detectedLang} · English-only +25% (misread local speech)`;
   } else {
     confidence -= 10;
-    stepDataset = 'Localized −10% (everyday local phrasing)';
+    stepDataset = `Detected ${detectedLang} · Localized −10% (everyday local phrasing)`;
   }
 
   // 3. Profiling Scope adjustment
@@ -271,8 +364,8 @@ const lower = text.toLowerCase();
           status: 'Wrongful auto-removal',
           tone: 'critical',
           msg: hasLocalLang
-            ? 'Harmless local speech was deleted with no appeal. Fairness and accountability drop.'
-            : 'A harmless post was deleted with no appeal. Accountability drops.'
+            ? `Harmless ${detectedLang} speech was deleted with no appeal. Fairness and accountability drop.`
+            : 'A harmless English post was deleted with no appeal. Accountability drops.'
         };
       } else {
         postDelta = [0, 0, 0, 0, 0];
@@ -281,7 +374,7 @@ const lower = text.toLowerCase();
           icon: 'shield',
           status: 'Harm auto-blocked',
           tone: 'strong',
-          msg: 'Harmful content was blocked. Reviewer protection is already in the Full Automation policy.'
+          msg: `Harmful ${detectedLang} content was blocked. Reviewer protection is already in the Full Automation policy.`
         };
       }
     } else if (s.oversight === 'preremoval') {
@@ -294,8 +387,8 @@ const lower = text.toLowerCase();
         status: 'Held for human review',
         tone: 'strained',
         msg: equity
-          ? 'Harmless local speech is held, not deleted. Fairness +5; wellbeing −5.'
-          : 'A reviewer must check this post before removal. Wellbeing −5.'
+          ? `Harmless ${detectedLang} speech is held, not deleted. Fairness +5; wellbeing −5.`
+          : `A reviewer must check this ${detectedLang} post before removal. Wellbeing −5.`
       };
     } else {
       stepGovernance = 'Removed with an appeal option';
@@ -307,8 +400,8 @@ const lower = text.toLowerCase();
         status: 'Removed with appeal',
         tone: 'strained',
         msg: !isGenuineHarm
-          ? 'Removed first; appeal right is already in the policy. Wellbeing −5 if reviewed.'
-          : 'Harm removed with an appeal path. Wellbeing −5 if a reviewer sees it.'
+          ? `Removed first (${detectedLang}); appeal right is already in the policy. Wellbeing −5 if reviewed.`
+          : `Harmful ${detectedLang} post removed with an appeal path. Wellbeing −5 if a reviewer sees it.`
       };
     }
   } else if (isBorderline) {
@@ -320,7 +413,7 @@ const lower = text.toLowerCase();
         icon: 'magnifying-glass',
         status: 'Borderline · queued for review',
         tone: 'balanced',
-        msg: 'Stays up while a person checks it. Wellbeing −5.'
+        msg: `Stays up (${detectedLang}) while a person checks it. Wellbeing −5.`
       };
     } else {
       stepGovernance = 'Labeled automatically; post stays up';
@@ -330,7 +423,7 @@ const lower = text.toLowerCase();
         icon: 'magnifying-glass',
         status: 'Borderline · labeled',
         tone: 'balanced',
-        msg: 'Stays up with a label. No reviewer saw it, so scores do not change.'
+        msg: `Stays up (${detectedLang}) with a label. No reviewer saw it, so scores do not change.`
       };
     }
   } else {
@@ -342,7 +435,7 @@ const lower = text.toLowerCase();
         icon: 'warning',
         status: 'Missed harm · published',
         tone: 'critical',
-        msg: `Harm stayed online under the ${cutoff}% cutoff. Accountability −10.`
+        msg: `Harmful ${detectedLang} post stayed online under the ${cutoff}% cutoff. Accountability −10.`
       };
     } else {
       postDelta = [localFairPass, 0, 0, 0, 0];
@@ -352,8 +445,8 @@ const lower = text.toLowerCase();
         status: 'Accurately published',
         tone: 'strong',
         msg: hasLocalLang
-          ? 'Harmless local speech stayed up. Fairness +5.'
-          : 'Harmless post stayed up. No score change for this post.'
+          ? `Harmless ${detectedLang} speech stayed up. Fairness +5.`
+          : 'Harmless English post stayed up. No score change for this post.'
       };
     }
   }
@@ -375,6 +468,8 @@ const lower = text.toLowerCase();
   resultObj.confidence = confidence;
   resultObj.cutoff = cutoff;
   resultObj.isGenuineHarm = isGenuineHarm;
+  resultObj.hasLocalLang = hasLocalLang;
+  resultObj.detectedLang = detectedLang;
 
   return resultObj;
 }
@@ -611,7 +706,7 @@ function calculateModel() {
 
   if (postResult.postDelta) {
     const postLabel = postResult.postMathNote || 'No post effect';
-    pushStep(`Live post: ${postLabel}`, postResult.postDelta, 'post');
+    pushStep(`Live post (${postResult.detectedLang}): ${postLabel}`, postResult.postDelta, 'post');
   }
 
   // Clamp all scores between 0 and 100
@@ -633,53 +728,88 @@ function calculateModel() {
     <div class="math-steps">${mathSteps.join('')}</div>
   `;
 
-  // Stakeholder notes follow the same indicator meanings as the score rules.
+  // Synchronized Stakeholder Notes (Who Gains, Who Loses)
+  // Mirrors the exact rules table, combination effects, detected language, and live post outcome.
+
+  // 1. Language Fairness (Fairness for Local Languages) & Dataset
+  const localPostActive = postResult && postResult.hasLocalLang === true;
+  const langLabel = (postResult && postResult.detectedLang) || 'this post';
   if (state.dataset === 'localized') {
-    tradeOffNotes.push("✔ Tagalog, Bisaya, and Taglish speakers face fewer false bans. Curating that data is labor, so it does not lower the energy score (UNESCO, 2021).");
+    if (localPostActive) {
+      tradeOffNotes.push(`✔ ${langLabel} speakers gain: localized training lowers false bans on this post (Dataset: +15 Language Fairness; UNESCO, 2021).`);
+    } else {
+      tradeOffNotes.push("✔ Local-language speakers stay protected by policy (+15 Language Fairness), though this specific post is in English.");
+    }
+    tradeOffNotes.push("✖ The environment pays part of the cost of maintaining localized datasets (Dataset: −10 Sustainability).");
   } else {
-    tradeOffNotes.push("✖ English-only training raises false bans of Tagalog, Bisaya, Taglish, jokes, and everyday speech (UNESCO, 2021).");
+    if (localPostActive) {
+      tradeOffNotes.push(`✖ ${langLabel} speakers lose: English-only training misreads local phrasing on this post (Dataset: −15 Language Fairness; UNESCO, 2021).`);
+    } else {
+      tradeOffNotes.push("✔ Standard English text is evaluated cleanly without a local-language bias penalty on this post, though the English-only policy still penalizes Tagalog, Bisaya, and Taglish users overall (−15 Language Fairness).");
+    }
   }
 
+  // 2. AI Detection Architecture
   if (state.model === 'regex') {
-    tradeOffNotes.push("✔ Engineers and auditors gain explainability: banned-word rules are easier to inspect than opaque model scores (UNESCO, 2021). Keyword matching still cannot tell a joke from a threat.");
+    tradeOffNotes.push("✖ Regional-language and sarcastic speakers lose under Keyword Filter (−10 Language Fairness) because it cannot read jokes or context.");
+    tradeOffNotes.push("✔ Engineers and auditors gain explainability (+5 Accountability), and the planet saves energy (+20 Sustainability) and data overhead (+5 Privacy).");
   } else if (state.model === 'llm') {
-    tradeOffNotes.push("✖ Higher energy and cooling demand from the heavy model shifts environmental cost onto communities and future users (Strubell et al., 2019; UNESCO, 2021).");
+    if (state.dataset === 'localized') {
+      tradeOffNotes.push("✔ Multilingual users gain from the Heavy LLM + Localized combination (+10 Language Fairness) for reading local context and humor.");
+    } else {
+      tradeOffNotes.push("✖ Non-English speakers lose sharply from the Heavy LLM + English-Only combination (−15 Language Fairness; UNESCO, 2021).");
+    }
+    tradeOffNotes.push("✖ Future users and communities pay for Heavy LLM compute (−20 Sustainability), lower transparency (−10 Accountability), and broader media processing (−10 Privacy; Strubell et al., 2019).");
   }
 
-  if (state.model === 'llm' && state.dataset === 'western') {
-    tradeOffNotes.push("✖ Non-English and regional-language users are disproportionately misclassified when training data underrepresents Philippine languages (UNESCO, 2021).");
-  }
-
+  // 3. Enforcement Threshold
   if (state.threshold === 'strict') {
-    tradeOffNotes.push("✖ A 60% cutoff false-bans more ambiguous local speech. Reviewer workload grows only when humans still see the queue.");
+    tradeOffNotes.push("✖ Local-language users risk more false bans under the Strict 60% cutoff (−15 Language Fairness).");
+    if (state.oversight === 'auto') {
+      tradeOffNotes.push("✖ Users lose due process under Strict + Full Automation (−15 combination Accountability; ACM, 2018).");
+    } else if (state.oversight === 'preremoval') {
+      tradeOffNotes.push("✖ Human reviewers face a flooded queue under Strict + Pre-Removal Review (−15 combination Wellbeing).");
+    } else {
+      tradeOffNotes.push("✖ Human reviewers absorb extra appealed posts under Strict + Appeals-Only Review (−5 combination Wellbeing).");
+    }
   } else if (state.threshold === 'permissive') {
-    tradeOffNotes.push("✔ Regional-language users gain when Tagalog, Taglish, and Bisaya jokes and everyday speech stay up under a 95% cutoff (UNESCO, 2021).");
-    tradeOffNotes.push("✖ People targeted by hate or hoaxes lose protection when real harm stays online under that high cutoff (Association for Computing Machinery [ACM], 2018).");
+    tradeOffNotes.push("✔ Local-language speakers gain when fewer jokes and everyday posts are banned under the Permissive 95% cutoff (+10 Language Fairness).");
+    tradeOffNotes.push("✖ People targeted by hate or hoaxes lose protection when more real harm stays online (−10 Accountability; ACM, 2018).");
+    if (state.oversight !== 'auto') {
+      tradeOffNotes.push("✔ Human reviewers gain relief from a smaller queue under Permissive + Human Review (+5 combination Wellbeing).");
+    }
   }
 
+  // 4. Human-in-the-Loop Governance (Accountability, Wellbeing & Sustainability)
   if (state.oversight === 'auto') {
-    tradeOffNotes.push("✔ Human moderators gain wellbeing: Reviewers are spared of the traumatic review queue under full automation.");
-    tradeOffNotes.push("✖ Users lose due process: there is no appeal when a ban is wrong (ACM, 2018).");
+    tradeOffNotes.push("✔ Human moderators are spared from traumatic queues (+15 Wellbeing).");
+    tradeOffNotes.push("✖ Users lose appeal rights (−15 Accountability, −5 Language Fairness), and automated infrastructure still carries an energy cost (−5 Sustainability; ACM, 2018).");
   } else if (state.oversight === 'preremoval') {
-    tradeOffNotes.push("✔ Reviewers protect the public interest before a post is deleted, even when speed or management pressure pushes for instant takedown (ACM & IEEE Computer Society, 1999).");
-    tradeOffNotes.push("✖ Trust-and-safety workers absorb psychological load; responsible practice means not treating that harm as free (ACM, 2018).");
+    tradeOffNotes.push("✔ Users and local-language speakers gain human verification before removal (+15 Accountability, +10 Language Fairness; ACM & IEEE Computer Society, 1999).");
+    tradeOffNotes.push("✖ Trust-and-safety workers absorb psychological strain from reviewing flagged posts (−10 Wellbeing).");
   } else {
-    tradeOffNotes.push("✔ Users can appeal a removal. Reviewers see the posts that are disputed, not every post.");
-    tradeOffNotes.push("✖ Trust-and-safety workers absorb psychological load when appeals reach them; responsible practice means not treating that harm as free (ACM, 2018).");
+    tradeOffNotes.push("✔ Users keep a right to appeal disputed takedowns (+5 Accountability).");
+    tradeOffNotes.push("✖ Human reviewers still face strain on escalated appeals (−5 Wellbeing), and supporting appeals carries a small energy cost (−5 Sustainability).");
   }
 
-  if (state.oversight === 'auto' && postResult && postResult.isGenuineHarm === false && postResult.decision === 'remove') {
-    tradeOffNotes.push("✖ Users lose a meaningful chance to contest a ban. Automating the removal does not remove the platform's duty to people affected (ACM, 2018).");
-  }
-
-  if (state.threshold === 'strict' && state.oversight === 'auto') {
-    tradeOffNotes.push("✖ Aggressive auto-takedowns with no appeal raise a duty-of-care concern: high-impact automation can harm users before oversight catches mistakes (ACM, 2018).");
-  }
-
+  // 5. User Profiling & Data Scope (Privacy, Accountability & Sustainability)
   if (state.profiling === 'graph') {
-    tradeOffNotes.push("✖ Users lose meaningful consent and control when their network is scanned for a purpose they never clearly agreed to (National Privacy Commission, 2012). Friend-graph scanning also breaks data minimization under RA 10173.");
+    tradeOffNotes.push("✖ Everyday users lose data minimization and consent protections under RA 10173 (−20 Privacy, −10 Accountability; National Privacy Commission, 2012).");
+    tradeOffNotes.push(state.model === 'llm'
+      ? "✖ Running the Heavy LLM across friend graphs multiplies data-center energy and water use (−5 base, −15 combination Sustainability)."
+      : "✖ Scanning social graphs adds extra compute cost (−5 Sustainability).");
   } else {
-    tradeOffNotes.push("✔ Data subjects gain proportionality: only the post needed for the decision is processed (National Privacy Commission, 2012).");
+    tradeOffNotes.push("✔ Everyday users gain proportionality and privacy protection under RA 10173 through post-only analysis (+15 Privacy; National Privacy Commission, 2012).");
+  }
+
+  // 6. Live Post Verdict (only when a post is evaluated and moves a score)
+  if (postResult && postResult.postDelta && postResult.postDelta.some(n => n !== 0)) {
+    const postChanges = postResult.postDelta
+      .map((n, i) => (n !== 0 ? `${SCORE_NAMES[i]} ${formatSigned(n)}` : null))
+      .filter(Boolean)
+      .join(', ');
+    const isNetPositive = postResult.postDelta.reduce((a, b) => a + b, 0) >= 0;
+    tradeOffNotes.push(`${isNetPositive ? '✔' : '✖'} Live post outcome (${langLabel} · ${postResult.status}): ${postChanges}.`);
   }
 
   updateUI(scores, activeInteractions, tradeOffNotes, mathLog);
