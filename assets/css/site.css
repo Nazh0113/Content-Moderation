@@ -589,6 +589,9 @@ main li:last-child { margin-bottom: 0; }
   line-height: var(--golden-ratio);
   resize: vertical;
 }
+#live-post-input[readonly] {
+  cursor: default;
+}
 #live-post-input::placeholder { color: var(--text); opacity: 1; }
 
 .mock-post-header .preset-btn {

@@ -161,7 +161,7 @@
 
         <!-- LIVE INTERACTIVE POST TESTER -->
         <div class="mock-post-box" id="post-tester">
-          <p class="decision-desc"><strong>Simulation limit:</strong> This is not a real AI model. It uses a fixed teaching word list (threats, insults, and hoax phrases in English, Tagalog, Taglish, and Bisaya). Random Post only loads hate/hoax samples that list can catch. Custom text outside those keywords may not be flagged.</p>
+          <p class="decision-desc"><strong>Simulation limit:</strong> This is not a real AI model. It uses a fixed teaching word list (threats, insults, and hoax phrases in English, Tagalog, Taglish, and Bisaya). Load a sample or Random Post to evaluate; posts come from those teaching examples.</p>
           <div class="mock-post-header">
             <h3>Test a post</h3>
             <div class="mock-post-samples">
@@ -177,7 +177,7 @@
           </div>
 
 
-          <textarea 
+          <textarea readonly
             id="live-post-input"
             aria-label="Post to evaluate"
             rows="4"

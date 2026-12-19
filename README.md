@@ -29,7 +29,7 @@ The dashboard then scores five ethical indicators:
 - User privacy and autonomy  
 - Moderator wellbeing and safety  
 
-You can also type or load sample posts (English, Tagalog, Taglish, Bisaya, hate/hoax) and see how the current settings classify them. Policy presets (Balanced, Full Automation, Human-Centered, Privacy-First, Safety-First) set all five decisions at once.
+You can also load sample posts (English, Tagalog, Taglish, Bisaya, hate/hoax) and see how the current settings classify them. Policy presets (Balanced, Full Automation, Human-Centered, Privacy-First, Safety-First) set all five decisions at once.
 
 Styles and scripts live under `assets/` (`assets/css/site.css`, `assets/js/simulator.js`, `assets/js/content-examples.js`).
 

@@ -148,7 +148,7 @@
     <section class="model-section model-section-wide">
       <h2>How the Live Post Tester Checks a Sentence</h2>
       <p>When you load a post in the simulator, the system checks it in four steps. The outcome panel also summarizes those checks as Detection, Dataset, Profiling, Threshold, and Action. The post&rsquo;s result is then added on top of the scores from your five choices.</p>
-      <p class="model-note"><strong>Simulation limit:</strong> This is a fixed teaching word list, not a real AI model. The <strong>Random Post</strong> button only loads hate/hoax samples that list can catch, and each one uses a saved <em>actuallyHarmful</em> label. Custom text outside those keywords may not be flagged. The English / Tagalog / Taglish / Bisaya buttons still load demo posts for jokes and false-alarm cases.</p>
+      <p class="model-note"><strong>Simulation limit:</strong> This is a fixed teaching word list, not a real AI model. The <strong>Random Post</strong> button only loads hate/hoax samples that list can catch, and each one uses a saved <em>actuallyHarmful</em> label. The English / Tagalog / Taglish / Bisaya buttons still load demo posts for jokes and false-alarm cases. The post box shows the loaded example and cannot be edited.</p>
       <ol>
         <li><strong>Decides Whether the Post Was Really Harmful:</strong> The simulator treats a post as harmful if it has a hoax or scam phrase, or a violent or insulting word with no joke or figure of speech cue. This answer is fixed before the danger score, so a localized dataset cannot reclassify a real threat as safe.</li>
         <li><strong>Calculates a Danger Score (5% to 99%):</strong> Every post starts at <strong>15%</strong>, then:

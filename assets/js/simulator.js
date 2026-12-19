@@ -63,7 +63,7 @@ function evaluateLivePost(rawText, s, knownGroundTruth = null) {
       icon: 'chat-circle',
       status: 'Awaiting input',
       tone: 'neutral',
-      msg: 'Load a sample or type a post, then click Evaluate Post.',
+      msg: 'Load a sample or Random Post, then click Evaluate Post.',
       pipelineSteps: [],
       postDelta: [0, 0, 0, 0, 0],
       postMathNote: '',
@@ -967,13 +967,6 @@ function loadRandomPost() {
 }
 
 document.getElementById('random-post-btn').addEventListener('click', loadRandomPost);
-
-// Editing a generated post changes its context, so its curated ground truth no longer applies.
-document.getElementById('live-post-input').addEventListener('input', event => {
-  if (activeScenario && event.target.value !== activeScenario.post) {
-    clearScenarioContext();
-  }
-});
 
 // Quick-load sample buttons (English, Tagalog, Taglish Satire, Bisaya Idiom, Hate/Hoax)
 function selectSample(key) {
