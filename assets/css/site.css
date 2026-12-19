@@ -208,6 +208,23 @@ main {
 .references-list { grid-area: references; min-width: 0; }
 .references-sidebar :is(p, table) { margin-bottom: 0; }
 
+.references-sidebar table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.references-sidebar :is(th, td):first-child {
+  width: 32%;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.references-sidebar :is(th, td):last-child {
+  width: 68%;
+  overflow-wrap: break-word;
+}
+
+
 .home-overview {
   grid-area: overview;
   display: grid;
