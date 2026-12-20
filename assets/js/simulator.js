@@ -24,8 +24,8 @@ const rules = {
   },
   threshold: {
     strict:     [-15, 0,   0, 0, 10],
-    balanced:   [0,   0,   0, 0, 5],
-    permissive: [+10, -10, 0, 0, 0]
+    balanced:   [0,   0,   0, 0, 0],
+    permissive: [+10, -10, 0, 0, -5]
   },
   dataset: {
     western:   [-15, 0, 0, 0, 0],
@@ -775,6 +775,7 @@ function calculateModel() {
   } else if (state.threshold === 'permissive') {
     tradeOffNotes.push("✔ Local-language speakers gain when fewer jokes and everyday posts are banned under the Permissive 95% cutoff (+10 Language Fairness).");
     tradeOffNotes.push("✖ People targeted by hate or hoaxes lose protection when more real harm stays online (−10 Accountability; ACM, 2018).");
+    tradeOffNotes.push("✖ Reviewer wellbeing drops under the Permissive 95% cutoff because more harmful posts can stay in circulation (−5 Wellbeing).");
     if (state.oversight !== 'auto') {
       tradeOffNotes.push("✔ Human reviewers gain relief from a smaller queue under Permissive + Human Review (+5 combination Wellbeing).");
     }
