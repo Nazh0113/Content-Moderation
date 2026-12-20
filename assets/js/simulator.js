@@ -15,7 +15,7 @@ let state = { ...presets.default };
 // Accountability = appeals, explainability, and catching real harm.
 // Sustainability = data-center electricity and water only.
 // Privacy = how much user data is processed.
-// Wellbeing = whether human reviewers see posts. Standard NLP and Balanced are the zero rows.
+// Wellbeing = how disturbing posts are for human reviewers, and how many posts reach them. Standard NLP and Balanced are the zero rows.
 const rules = {
   model: {
     regex: [-10, +5, +20, +5, 0],
@@ -687,7 +687,7 @@ function calculateModel() {
     activeInteractions.push("Combination (−5 Moderator Wellbeing): A 60% cutoff sends more appealed posts to reviewers.");
     pushStep('Combination: Strict + Appeals-Only Review', [0, 0, 0, 0, -5], 'combo');
   } else if (state.threshold === 'permissive' && state.oversight !== 'auto') {
-    activeInteractions.push("Combination (+5 Moderator Wellbeing): A 95% cutoff puts fewer posts in front of human reviewers.");
+    activeInteractions.push("Combination (+5 Moderator Wellbeing): Separate from the Permissive −5. A 95% cutoff still flags fewer posts, so the review queue is smaller.");
     pushStep('Combination: Permissive + Human Review', [0, 0, 0, 0, +5], 'combo');
   }
 
@@ -775,9 +775,9 @@ function calculateModel() {
   } else if (state.threshold === 'permissive') {
     tradeOffNotes.push("✔ Local-language speakers gain when fewer jokes and everyday posts are banned under the Permissive 95% cutoff (+10 Language Fairness).");
     tradeOffNotes.push("✖ People targeted by hate or hoaxes lose protection when more real harm stays online (−10 Accountability; ACM, 2018).");
-    tradeOffNotes.push("✖ Reviewer wellbeing drops under the Permissive 95% cutoff because more harmful posts can stay in circulation (−5 Wellbeing).");
+    tradeOffNotes.push("✖ Harm left online under the Permissive 95% cutoff is more disturbing, which lowers wellbeing even though fewer posts are flagged (−5 Wellbeing).");
     if (state.oversight !== 'auto') {
-      tradeOffNotes.push("✔ Human reviewers gain relief from a smaller queue under Permissive + Human Review (+5 combination Wellbeing).");
+      tradeOffNotes.push("✔ Separately, human reviewers see fewer flagged posts under Permissive + Human Review, because the 95% cutoff makes the queue smaller (+5 combination Wellbeing).");
     }
   }
 

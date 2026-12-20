@@ -70,7 +70,7 @@
         <li><strong>Accountability</strong> means a visible rule, a real appeal, and whether the platform still catches harm.</li>
         <li><strong>Sustainability</strong> means data-center electricity and cooling water. Annotator pay and reviewer shifts do not change it.</li>
         <li><strong>Privacy</strong> means how much user data the system processes. A cutoff does not change what was collected.</li>
-        <li><strong>Wellbeing</strong> means human reviewers seeing disturbing posts. It moves only when a person is in the queue.</li>
+        <li><strong>Wellbeing</strong> means how disturbing the posts are for human reviewers, and how many posts reach them. A smaller queue and more disturbing leftover harm can both move this score.</li>
       </ul>
       <p class="model-note">Standard Multilingual NLP and Balanced (80%) are the zero rows. Choosing them adds nothing. The heavy model's Language Fairness effect is not in this table; it appears only in the combinations below.</p>
 
@@ -130,7 +130,7 @@
           </tbody>
         </table>
       </div>
-      <p class="model-note">Keyword Filter privacy is +5 because it processes the words only. The heavy model is −10 because it also processes images and audio. Strict has no accountability bonus in this table; its benefit shows up when a harmful post is caught instead of published. Permissive raises Language Fairness because fewer local-language jokes are banned, lowers accountability because more real harm stays up, and lowers Wellbeing because that leftover harm can still reach reviewers.</p>
+      <p class="model-note">Keyword Filter privacy is +5 because it processes the words only. The heavy model is −10 because it also processes images and audio. Strict has no accountability bonus in this table; its benefit shows up when a harmful post is caught instead of published. Permissive raises Language Fairness because fewer local-language jokes are banned, lowers accountability because more real harm stays up, and lowers Wellbeing because that leftover harm is more disturbing. This −5 is not a queue-size penalty. Queue size is counted later, in the combination effects.</p>
     </section>
 
     <section class="model-section model-section-wide">
@@ -199,7 +199,7 @@
               </tbody>
             </table>
           </div>
-          A post never changes Sustainability or Privacy. A wrongful removal does not raise Accountability: the appeal right is already in the policy row. Blocking harm does not raise Language Fairness. Missing harm does not lower Language Fairness. Wellbeing changes only when a reviewer sees the post.
+          A post never changes Sustainability or Privacy. A wrongful removal does not raise Accountability: the appeal right is already in the policy row. Blocking harm does not raise Language Fairness. Missing harm does not lower Language Fairness. A live post changes Wellbeing only when a reviewer sees that post. Policy rows can still change Wellbeing for leftover harm or queue size.
         </li>
       </ol>
     </section>
@@ -212,7 +212,7 @@
         <li><strong>Heavy Multimodal LLM + Localized &amp; Dialect-Inclusive (→ +10 Language Fairness):</strong> The same model raises Language Fairness only when the dataset can actually represent Philippine languages.</li>
         <li><strong>Strict (60%) + Full Automation (→ −15 Accountability):</strong> Full Automation is already −15 because there is no appeal. Strict adds another −15 only in this pair. Strict alone does not take appeals away.</li>
         <li><strong>Strict (60%) + Pre-Removal Review (→ −15 Wellbeing):</strong> The low cutoff floods the human queue. Strict + Appeals is a smaller version of the same queue, −5 Wellbeing. Strict + Full Automation does not change wellbeing, because no reviewer sees the posts.</li>
-        <li><strong>Permissive (95%) + Appeals or Pre-Removal Review (→ +5 Wellbeing):</strong> Fewer posts reach reviewers. Permissive + Full Automation does not grant this bonus.</li>
+        <li><strong>Permissive (95%) + Appeals or Pre-Removal Review (→ +5 Wellbeing):</strong> Permissive already lowers Wellbeing by 5 because leftover harm is more disturbing. This +5 is only the smaller queue: fewer posts reach reviewers. Permissive + Full Automation does not grant this bonus.</li>
         <li><strong>Heavy Multimodal LLM + Behavioral &amp; Social Graph (→ −15 Sustainability):</strong> Running a heavy model across friend networks multiplies electricity and cooling water. The graph's own −5 energy cost is the smaller scan; this −15 is the heavy model doing that scan.</li>
       </ul>
     </section>
