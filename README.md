@@ -19,7 +19,7 @@ You configure five platform decisions:
 2. **Enforcement threshold** — strict (60%), balanced (80%), or permissive (95%)  
 3. **Language dataset** — English-only or localized Philippine languages  
 4. **Human review** — full automation, appeals only, or pre-removal review  
-5. **Data scope** — post-only analysis or behavioral/social graph (RA 10175 / Data Privacy Act themes)
+5. **Data scope** — post-only analysis or behavioral/social graph (RA 10173, the Data Privacy Act)
 
 The dashboard then scores five ethical indicators:
 
